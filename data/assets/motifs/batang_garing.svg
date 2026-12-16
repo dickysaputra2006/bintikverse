@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 320" role="img" aria-label="Motif Batang Garing Dayak Ngaju">
+  <g id="dasar-batu-nindan-tarung">
+    <path d="M 38 306 L 54 282 L 166 282 L 182 306 Z" fill="#5C3A21" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round" data-color-role="outline"/>
+    <path d="M 48 301 L 60 287 L 160 287 L 172 301 Z" fill="#D99B1E" stroke="#18181B" stroke-width="1.5" data-color-role="primary"/>
+    <path d="M 26 312 Q 68 304 110 312 Q 152 304 194 312" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round" data-color-role="outline"/>
+    <circle cx="65.6" cy="294.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="76.7" cy="294.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="87.8" cy="294.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="98.9" cy="294.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="110.0" cy="294.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="121.1" cy="294.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="132.2" cy="294.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="143.3" cy="294.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="154.4" cy="294.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+  </g>
+  <g id="dunia-bawah-balanga">
+    <!-- Handles -->
+    <path d="M 80 236 C 64 234 62 252 75 256" fill="none" stroke="#18181B" stroke-width="4" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 140 236 C 156 234 158 252 145 256" fill="none" stroke="#18181B" stroke-width="4" stroke-linecap="round" data-color-role="outline"/>
+    <!-- Jar body -->
+    <path d="M 88 222 L 132 222 L 128 232 C 145 242 145 268 128 282 L 92 282 C 75 268 75 242 92 232 Z" fill="#B91C1C" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round" data-color-role="accent"/>
+    <!-- Sacred water collar -->
+    <path d="M 84 218 Q 110 226 136 218 L 133 226 Q 110 232 87 226 Z" fill="#D99B1E" stroke="#18181B" stroke-width="1.8" data-color-role="primary"/>
+    <!-- Center diamond on jar -->
+    <polygon points="110,240 124,257 110,274 96,257" fill="#D99B1E" stroke="#18181B" stroke-width="1.8" data-color-role="primary"/>
+    <circle cx="110" cy="257" r="4.5" fill="#F8F6F0" stroke="#18181B" stroke-width="1.5" data-color-role="detail"/>
+  </g>
+  <g id="dunia-tengah-batang-duhung-garanuhing">
+    <!-- Central Stem -->
+    <rect x="104" y="70" width="12" height="150" rx="3" fill="#D99B1E" stroke="#18181B" stroke-width="2.2" data-color-role="primary"/>
+    <circle cx="110.0" cy="90.1" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="110.0" cy="106.4" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="110.0" cy="122.6" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="110.0" cy="138.9" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="110.0" cy="155.1" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="110.0" cy="171.4" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="110.0" cy="187.6" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="110.0" cy="203.9" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <!-- Dawen Dandang Tingang (lower & upper sweeping Dayak tail-leaf wings) -->
+    <path d="M 104 202 C 66 196 34 176 22 146 C 46 156 76 172 104 186 Z" fill="#166534" stroke="#18181B" stroke-width="2.2" data-color-role="secondary"/>
+    <path d="M 116 202 C 154 196 186 176 198 146 C 174 156 144 172 116 186 Z" fill="#166534" stroke="#18181B" stroke-width="2.2" data-color-role="secondary"/>
+    <path d="M 104 146 C 68 140 36 120 24 88 C 48 100 78 118 104 132 Z" fill="#166534" stroke="#18181B" stroke-width="2.2" data-color-role="secondary"/>
+    <path d="M 116 146 C 152 140 184 120 196 88 C 172 100 142 118 116 132 Z" fill="#166534" stroke="#18181B" stroke-width="2.2" data-color-role="secondary"/>
+    <!-- Leaf rib accents -->
+    <path d="M 100 190 Q 65 178 36 156" fill="none" stroke="#D99B1E" stroke-width="2" data-color-role="primary"/>
+    <path d="M 120 190 Q 155 178 184 156" fill="none" stroke="#D99B1E" stroke-width="2" data-color-role="primary"/>
+    <path d="M 100 136 Q 66 122 36 98" fill="none" stroke="#D99B1E" stroke-width="2" data-color-role="primary"/>
+    <path d="M 120 136 Q 154 122 184 98" fill="none" stroke="#D99B1E" stroke-width="2" data-color-role="primary"/>
+    <!-- 3 Upward Fruits & 3 Downward Fruits (Sangiang, Sangen, Bunu) -->
+    <!-- Upward branches + fruits -->
+    <path d="M 104 116 Q 82 98 76 80" fill="none" stroke="#18181B" stroke-width="2.5" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 116 116 Q 138 98 144 80" fill="none" stroke="#18181B" stroke-width="2.5" stroke-linecap="round" data-color-role="outline"/>
+    <circle cx="76" cy="76" r="7" fill="#B91C1C" stroke="#18181B" stroke-width="2" data-color-role="accent"/>
+    <circle cx="144" cy="76" r="7" fill="#B91C1C" stroke="#18181B" stroke-width="2" data-color-role="accent"/>
+    <circle cx="110" cy="96" r="6.5" fill="#B91C1C" stroke="#18181B" stroke-width="2" data-color-role="accent"/>
+    <!-- Downward branches + fruits -->
+    <path d="M 104 176 Q 74 196 70 214" fill="none" stroke="#18181B" stroke-width="2.5" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 116 176 Q 146 196 150 214" fill="none" stroke="#18181B" stroke-width="2.5" stroke-linecap="round" data-color-role="outline"/>
+    <circle cx="70" cy="216" r="6.5" fill="#D99B1E" stroke="#18181B" stroke-width="2" data-color-role="primary"/>
+    <circle cx="150" cy="216" r="6.5" fill="#D99B1E" stroke="#18181B" stroke-width="2" data-color-role="primary"/>
+    <circle cx="110" cy="204" r="6" fill="#D99B1E" stroke="#18181B" stroke-width="2" data-color-role="primary"/>
+    <!-- Central Duhung Dagger Blade -->
+    <path d="M 110 130 L 122 156 L 110 184 L 98 156 Z" fill="#F8F6F0" stroke="#18181B" stroke-width="2.2" data-color-role="detail"/>
+    <line x1="110" y1="133" x2="110" y2="181" stroke="#B91C1C" stroke-width="2" data-color-role="accent"/>
+    <!-- Side Kalalawit Tendrils -->
+    <path d="M 55.0 184.0 L 53.9 180.2 L 51.5 177.1 L 48.3 175.2 L 44.8 174.6 L 41.5 175.3 L 38.7 177.1 L 36.9 179.7 L 36.2 182.7 L 36.7 185.5 L 38.0 187.8 L 40.1 189.4 L 42.4 190.1 L 44.7 189.9 L 46.6 188.9 L 47.9 187.4 L 48.5 185.6 L 48.4 183.9 L 47.7 182.5 L 46.6 181.5 L 45.3 181.1 L 44.2 181.2 L 43.3 181.7" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 165.0 184.0 L 166.1 180.2 L 168.5 177.1 L 171.7 175.2 L 175.2 174.6 L 178.5 175.3 L 181.3 177.1 L 183.1 179.7 L 183.8 182.7 L 183.3 185.5 L 182.0 187.8 L 179.9 189.4 L 177.6 190.1 L 175.3 189.9 L 173.4 188.9 L 172.1 187.4 L 171.5 185.6 L 171.6 183.9 L 172.3 182.5 L 173.4 181.5 L 174.7 181.1 L 175.8 181.2 L 176.7 181.7" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round" data-color-role="outline"/>
+  </g>
+  <g id="dunia-atas-tombak-tingang">
+    <!-- Celestial Sun Glow behind peak -->
+    <circle cx="110" cy="52" r="24" fill="none" stroke="#D99B1E" stroke-width="1.5" stroke-dasharray="3 4" data-color-role="primary"/>
+    <!-- Crossed Hornbill Wings cradling Spear (Ranying Pandereh Bunu) -->
+    <path d="M 104 68 C 76 62 56 44 48 24 C 68 32 88 46 105 58 Z" fill="#18181B" stroke="#18181B" stroke-width="1.8" data-color-role="outline"/>
+    <path d="M 116 68 C 144 62 164 44 172 24 C 152 32 132 46 115 58 Z" fill="#18181B" stroke="#18181B" stroke-width="1.8" data-color-role="outline"/>
+    <path d="M 62 34 L 96 56" stroke="#F8F6F0" stroke-width="2" data-color-role="detail"/>
+    <path d="M 158 34 L 124 56" stroke="#F8F6F0" stroke-width="2" data-color-role="detail"/>
+    <!-- Perched Tingang Head Profile at Crown -->
+    <path d="M 104 60 Q 94 48 80 49 Q 94 42 104 46 Z" fill="#B91C1C" stroke="#18181B" stroke-width="1.5" data-color-role="accent"/>
+    <path d="M 116 60 Q 126 48 140 49 Q 126 42 116 46 Z" fill="#B91C1C" stroke="#18181B" stroke-width="1.5" data-color-role="accent"/>
+    <!-- Sacred Upward Spear Ranying Pandereh Bunu -->
+    <path d="M 110 8 L 123 38 L 116 42 L 116 72 L 104 72 L 104 42 L 97 38 Z" fill="#D99B1E" stroke="#18181B" stroke-width="2.3" stroke-linejoin="round" data-color-role="primary"/>
+    <line x1="110" y1="12" x2="110" y2="66" stroke="#F8F6F0" stroke-width="1.6" data-color-role="detail"/>
+    <circle cx="110" cy="48" r="3" fill="#B91C1C" data-color-role="accent"/>
+  </g>
+</svg>

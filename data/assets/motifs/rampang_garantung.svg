@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" role="img" aria-label="Motif Rampang Garantung Dayak">
+  <g id="rangka-rampang-garantung">
+    <rect x="14" y="18" width="272" height="144" rx="6" fill="#9E1B1E" stroke="#18181B" stroke-width="3" data-color-role="secondary"/>
+    <rect x="24" y="26" width="252" height="128" fill="none" stroke="#D99B1E" stroke-width="2.5" data-color-role="primary"/>
+    <line x1="24" y1="36" x2="276" y2="36" stroke="#18181B" stroke-width="4" data-color-role="outline"/>
+  </g>
+  <g id="tiga-gong-garantung">
+    <line x1="56" y1="26" x2="66" y2="68" stroke="#18181B" stroke-width="2.2" data-color-role="outline"/>
+    <line x1="88" y1="26" x2="78" y2="68" stroke="#18181B" stroke-width="2.2" data-color-role="outline"/>
+    <polygon points="72,60 108,96 72,132 36,96" fill="#D99B1E" stroke="#18181B" stroke-width="2.6" stroke-linejoin="round" data-color-role="primary"/>
+    <circle cx="72" cy="96" r="20.9" fill="#9E1B1E" stroke="#F8F6F0" stroke-width="1.8" data-color-role="secondary"/>
+    <circle cx="72" cy="96" r="9.4" fill="#D99B1E" stroke="#18181B" stroke-width="2" data-color-role="primary"/>
+    <circle cx="72" cy="96" r="3.5" fill="#F8F6F0" data-color-role="accent"/>
+    <line x1="134" y1="26" x2="144" y2="56" stroke="#18181B" stroke-width="2.2" data-color-role="outline"/>
+    <line x1="166" y1="26" x2="156" y2="56" stroke="#18181B" stroke-width="2.2" data-color-role="outline"/>
+    <polygon points="150,48 198,96 150,144 102,96" fill="#D99B1E" stroke="#18181B" stroke-width="2.6" stroke-linejoin="round" data-color-role="primary"/>
+    <circle cx="150" cy="96" r="27.8" fill="#9E1B1E" stroke="#F8F6F0" stroke-width="1.8" data-color-role="secondary"/>
+    <circle cx="150" cy="96" r="12.5" fill="#D99B1E" stroke="#18181B" stroke-width="2" data-color-role="primary"/>
+    <circle cx="150" cy="96" r="3.5" fill="#F8F6F0" data-color-role="accent"/>
+    <line x1="212" y1="26" x2="222" y2="68" stroke="#18181B" stroke-width="2.2" data-color-role="outline"/>
+    <line x1="244" y1="26" x2="234" y2="68" stroke="#18181B" stroke-width="2.2" data-color-role="outline"/>
+    <polygon points="228,60 264,96 228,132 192,96" fill="#D99B1E" stroke="#18181B" stroke-width="2.6" stroke-linejoin="round" data-color-role="primary"/>
+    <circle cx="228" cy="96" r="20.9" fill="#9E1B1E" stroke="#F8F6F0" stroke-width="1.8" data-color-role="secondary"/>
+    <circle cx="228" cy="96" r="9.4" fill="#D99B1E" stroke="#18181B" stroke-width="2" data-color-role="primary"/>
+    <circle cx="228" cy="96" r="3.5" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="43.7" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="63.0" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="82.3" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="101.7" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="121.0" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="140.3" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="159.7" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="179.0" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="198.3" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="217.7" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="237.0" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="256.3" cy="146.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+  </g>
+</svg>

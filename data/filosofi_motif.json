@@ -1,0 +1,646 @@
+{
+  "metadata": {
+    "judul": "Katalog Motif Terfokus Batang Garing (1 Pakem Utama + 7 Motif Pendukung & Fleksibel) Benang Bintik Kalimantan Tengah",
+    "versi": "2.0.0",
+    "jumlah_motif": 8,
+    "cakupan_sub_suku": [
+      "Dayak Ngaju (Pakem Utama Batang Garing)",
+      "Dayak Kalimantan Tengah",
+      "Rumpun Flora & Geometris Pendukung"
+    ],
+    "status_hukum_komunal": {
+      "instrumen_nasional": "UU No. 28 Tahun 2014 tentang Hak Cipta Pasal 38 (Ekspresi Budaya Tradisional) & PP No. 56 Tahun 2022 tentang Kekayaan Intelektual Komunal (KIK) DJKI Kemenkum RI.",
+      "unesco": "Batik Indonesia diakui sebagai Warisan Budaya Takbenda (Intangible Cultural Heritage) UNESCO sejak 2 Oktober 2009.",
+      "regulasi_daerah": "Peraturan Gubernur Kalimantan Tengah No. 2 Tahun 2025 tentang Pakaian Dinas Aparatur Sipil Negara (penggunaan wajib PDH Batik Benang Bintik).",
+      "lisensi_aset_svg_bintikverse": "100% vektor SVG orisinal dibuat secara prosedural untuk proyek BintikVerse berdasarkan deskripsi anatomi jurnal ilmiah berlisensi terbuka dan sumber budaya resmi (bebas hak cipta stok komersial pihak ketiga, bebas scraping, serta tanpa klaim sepihak terhadap nama sanggar maupun perorangan)."
+    }
+  },
+  "motifs": [
+    {
+      "id": "batang_garing",
+      "nama": "Batang Garing (Batang Haring)",
+      "nama_alternatif": [
+        "Pohon Kehidupan Dayak Ngaju"
+      ],
+      "sub_suku": [
+        "Dayak Ngaju"
+      ],
+      "kategori": "kosmologi_sakral",
+      "tingkat_kesakralan": "sangat_tinggi",
+      "svg_path": "/data/assets/motifs/batang_garing.svg",
+      "makna_singkat_ui": "Pohon Kehidupan suci suku Dayak Ngaju yang melambangkan keselarasan hubungan vertikal manusia dengan Ranying Hatalla Langit (Sang Pencipta), sesama manusia, dan alam semesta. Secara visual motif ini memetakan tiga tingkatan kosmos dari akar hingga puncak agar kehidupan selalu terarah ke atas dengan penuh keseimbangan.",
+      "makna_mendalam": "Dalam kitab suci Panaturan dan mitologi Dayak Ngaju, Batang Garing tercipta dari ikat kepala emas (lawung) yang dilepas oleh Ranying Hatalla Langit dan Jata Balawang Bulau di Pulau Batu Nindan Tarung. Burung Enggang betina dan jantan Tambarirang bertarung di pohon ini hingga melahirkan leluhur pertama manusia serta menurunkan tiga putra: Maharaja Sangiang, Maharaja Sangen, dan Maharaja Buno (Bunu). Struktur vertikalnya menegaskan filosofi Belom Bahadat: hidup beradab yang menyeimbangkan Dunia Atas (ketuhanan), Dunia Tengah (sosial-kemanusiaan), dan Dunia Bawah (penjaga sumber air dan bumi).",
+      "anatomi_visual": [
+        "Puncak: Burung Enggang/Tingang bersama mata tombak Ranying Pandereh Bunu menghadap ke atas melambangkan Dunia Atas (Ranying Hatalla Langit).",
+        "Cabang & Buah: Dahan bercabang (Garanuhing) dengan buah mengarah tiga ke atas dan tiga ke bawah melambangkan keseimbangan langit-bumi dan tiga leluhur besar (Sangiang, Sangen, Bunu).",
+        "Tengah: Bilah Duhung/Bunu (senjata keberanian) serta untaian daun Dawen Dandang Tingang melambangkan Dunia Tengah / kehidupan manusia.",
+        "Bawah: Guci suci Runjan / Balanga (Katalatah) berisi air kehidupan sebagai manifestasi Jata Balawang Bulau di Dunia Bawah.",
+        "Dasar: Tapak Pulau Batu Nindan Tarung sebagai cikal bakal kehidupan sebelum turun ke Pantai Danum Kalunen."
+      ],
+      "unsur_geometri_jikt": "Layang-layang dan sumbu simetri cermin vertikal",
+      "default_colors": {
+        "primary": "#D99B1E",
+        "secondary": "#166534",
+        "accent": "#B91C1C",
+        "outline": "#18181B",
+        "detail": "#F8F6F0"
+      },
+      "constraints": {
+        "enforcementLevel": "strict",
+        "allowRotation": false,
+        "minRotationDeg": -10,
+        "maxRotationDeg": 10,
+        "allowFlipHorizontal": false,
+        "allowFlipVertical": false,
+        "allowUpsideDown": false,
+        "recommendedZones": [
+          "dada_tengah",
+          "punggung_tengah",
+          "punggung_atas",
+          "dada_kiri",
+          "dada_kanan",
+          "sumbu_sentral_kain",
+          "bidang_tengah_kain"
+        ],
+        "allowedZones": [
+          "dada_tengah",
+          "dada_kiri",
+          "dada_kanan",
+          "punggung_atas",
+          "punggung_tengah",
+          "plaket_kancing",
+          "sumbu_sentral_kain",
+          "bidang_atas_kain",
+          "bidang_tengah_kain"
+        ],
+        "forbiddenZones": [
+          "ujung_bawah",
+          "tepi_bawah_kain",
+          "ujung_lengan"
+        ],
+        "pakemMessage": "Aturan Pakem: Motif Batang Garing wajib menghadap tegak ke atas (puncak Enggang/Tombak di bagian atas) dan ditempatkan di area dada, punggung, atau sumbu sentral kain.",
+        "peringatanPelanggaran": {
+          "rotasi": "Aturan Pakem: Motif Batang Garing tidak dapat diputar terbalik atau dimiringkan ekstrem karena melambangkan arah vertikal menuju Ranying Hatalla Langit.",
+          "flipVertical": "Aturan Pakem: Pencerminan vertikal dilarang agar posisi Dunia Atas (Tingang) dan Dunia Bawah (Balanga) tidak terbalik.",
+          "zona": "Aturan Pakem: Motif Batang Garing tidak boleh diletakkan di area ujung bawah pakaian/ujung kain yang rentan terinjak atau berada di bawah pinggang terendah."
+        }
+      },
+      "referensi": [
+        "Karna & Pasha, A. (2026). Asal Usul Batang Garing: Kajian Sosiologi Budaya Terhadap Simbol Kehidupan Masyarakat Dayak Ngaju. Lewu Harmoni, 1(1), 61-73. DOI: 10.54170/6r26v902",
+        "Rahmawati, L., et al. (2025). Benang Bintik: Sebuah Eksplorasi Nilai Filosofis dan Konsep Matematis dengan Pendekatan Etnomatematika. JIKT, 16(1), 10-20. DOI: 10.37304/jikt.v16i1.373",
+        "Iban, O. (2014). Batang Garing: Realitas Transenden, Estetika Ragam Hias, dan Simbol Identitas Dayak Ngaju. Tesis UGM.",
+        "Mahfuz, G. (2018). Batang Garing dan Tingang, Simbol Puspa dan Satwa Dayak. MMC Pemprov Kalteng."
+      ]
+    },
+    {
+      "id": "bajakah_kalalawit",
+      "nama": "Bajakah Kalalawit",
+      "nama_alternatif": [
+        "Akar Bajakah",
+        "Kalalawit"
+      ],
+      "sub_suku": [
+        "Dayak Ngaju",
+        "Dayak Pedalaman Kalimantan Tengah"
+      ],
+      "kategori": "flora_dan_alam",
+      "tingkat_kesakralan": "rendah_ornamental",
+      "svg_path": "/data/assets/motifs/bajakah_kalalawit.svg",
+      "makna_singkat_ui": "Jalinan akar penyembuh khas hutan Borneo (bajakah) dan sulur pakis berkait (kalalawit) yang melambangkan eratnya tali persaudaraan tanpa putus. Motif ini mengajarkan agar sesama manusia saling menolong dan menguatkan di masa suka maupun duka.",
+      "makna_mendalam": "Dalam penelitian etnomatematika batik Benang Bintik Palangka Raya, motif Bajakah (tumbuhan liana merambat) dan Kalalawit (tunas tumbuhan paku berkait) dimaknai sebagai simbol keterikatan erat antarwarga masyarakat. Sebagaimana sulur akar bajakah di hutan Kalimantan yang dikenal berkhasiat menyembuhkan, relasi sosial yang saling berpaut erat akan mendatangkan ketahanan dan kesehatan bagi seluruh komunitas.",
+      "anatomi_visual": [
+        "Batang Akar Melilit Berkesinambungan: Garis organik yang tak terputus.",
+        "Kait Spiral Kalalawit Berpasang-pasangan: Simbol ikatan kekeluargaan timbal balik.",
+        "Titik-titik Cecek Bintik di Sepanjang Sulur: Ciri khas isen-isen Benang Bintik."
+      ],
+      "unsur_geometri_jikt": "Garis berpotongan, spiral simetris, translasi dan rotasi berulang",
+      "default_colors": {
+        "primary": "#166534",
+        "secondary": "#D99B1E",
+        "accent": "#F8F6F0",
+        "outline": "#18181B",
+        "detail": "#5C3A21"
+      },
+      "constraints": {
+        "enforcementLevel": "free",
+        "allowRotation": true,
+        "minRotationDeg": -180,
+        "maxRotationDeg": 180,
+        "allowFlipHorizontal": true,
+        "allowFlipVertical": true,
+        "allowUpsideDown": true,
+        "recommendedZones": [
+          "lengan_kiri",
+          "lengan_kanan",
+          "plaket_kancing",
+          "badan_bawah",
+          "ujung_bawah",
+          "pinggiran_kiri_kanan",
+          "bidang_tengah_kain"
+        ],
+        "allowedZones": [
+          "bahu_kiri",
+          "bahu_kanan",
+          "dada_kiri",
+          "dada_kanan",
+          "dada_tengah",
+          "plaket_kancing",
+          "pinggang_tengah",
+          "badan_bawah",
+          "ujung_bawah",
+          "punggung_atas",
+          "punggung_tengah",
+          "punggung_bawah",
+          "lengan_kiri",
+          "lengan_kanan",
+          "ujung_lengan",
+          "sumbu_sentral_kain",
+          "bidang_atas_kain",
+          "bidang_tengah_kain",
+          "bidang_bawah_kain",
+          "tepi_atas_kain",
+          "tepi_bawah_kain",
+          "pinggiran_kiri_kanan"
+        ],
+        "forbiddenZones": [],
+        "pakemMessage": "Motif Bebas Ornamental: Bajakah Kalalawit bebas diputar, dicerminkan, dan digunakan sebagai motif pengisi atau bingkai di seluruh zona pakaian dan kain.",
+        "peringatanPelanggaran": null
+      },
+      "referensi": [
+        "Rahmawati, L., et al. (2025). JIKT, 16(1), 10-20 (Tabel 1 & 2: Kalalawit & Bajakah Kalalawit). DOI: 10.37304/jikt.v16i1.373"
+      ]
+    },
+    {
+      "id": "kelakai",
+      "nama": "Kelakai (Pakis Lahan Gambut)",
+      "nama_alternatif": [
+        "Kalakai",
+        "Stenochlaena palustris"
+      ],
+      "sub_suku": [
+        "Dayak Ngaju",
+        "Masyarakat Kalimantan Tengah"
+      ],
+      "kategori": "flora_dan_alam",
+      "tingkat_kesakralan": "rendah_ornamental",
+      "svg_path": "/data/assets/motifs/kelakai.svg",
+      "makna_singkat_ui": "Tumbuhan paku endemik Kalimantan yang tumbuh subur di tanah gambut dan menjadi pangan serta obat tradisional masyarakat Dayak. Motif Kelakai melambangkan ketangguhan beradaptasi, kesuburan alam, serta keberlanjutan hidup yang merata.",
+      "makna_mendalam": "Kelakai (Stenochlaena palustris) merupakan sayuran pucuk merah-hijau kebanggaan masyarakat Kalimantan Tengah yang kaya zat besi dan mudah tumbuh di berbagai kondisi tanah. Dalam seni motif Benang Bintik, kelakai merefleksikan filosofi kemandirian, kesuburan, dan hubungan harmonis manusia yang menjaga serta mensyukuri kelimpahan alam rawa dan hutan Borneo.",
+      "anatomi_visual": [
+        "Pucuk Melingkar (Fiddlehead): Lengkungan tunas muda lambang awal kehidupan penuh harapan.",
+        "Tangkai Majemuk Bersirip Simetris: Helai daun menyirip berirama sepanjang tangkai.",
+        "Kombinasi Hijau-Merah Muda (Bahijau-Bahandang): Warna tunas kelakai muda khas Kalteng."
+      ],
+      "unsur_geometri_jikt": "Simetri geser/translasi helai daun dan spiral ujung tunas",
+      "default_colors": {
+        "primary": "#166534",
+        "secondary": "#B91C1C",
+        "accent": "#D99B1E",
+        "outline": "#18181B",
+        "detail": "#F8F6F0"
+      },
+      "constraints": {
+        "enforcementLevel": "free",
+        "allowRotation": true,
+        "minRotationDeg": -180,
+        "maxRotationDeg": 180,
+        "allowFlipHorizontal": true,
+        "allowFlipVertical": true,
+        "allowUpsideDown": true,
+        "recommendedZones": [
+          "dada_kiri",
+          "dada_kanan",
+          "lengan_kiri",
+          "lengan_kanan",
+          "badan_bawah",
+          "bidang_tengah_kain",
+          "pinggiran_kiri_kanan"
+        ],
+        "allowedZones": [
+          "bahu_kiri",
+          "bahu_kanan",
+          "dada_kiri",
+          "dada_kanan",
+          "dada_tengah",
+          "plaket_kancing",
+          "pinggang_tengah",
+          "badan_bawah",
+          "ujung_bawah",
+          "punggung_atas",
+          "punggung_tengah",
+          "punggung_bawah",
+          "lengan_kiri",
+          "lengan_kanan",
+          "ujung_lengan",
+          "sumbu_sentral_kain",
+          "bidang_atas_kain",
+          "bidang_tengah_kain",
+          "bidang_bawah_kain",
+          "tepi_atas_kain",
+          "tepi_bawah_kain",
+          "pinggiran_kiri_kanan"
+        ],
+        "forbiddenZones": [],
+        "pakemMessage": "Motif Bebas Ornamental: Kelakai bersifat luwes dan dapat ditempatkan serta diputar bebas di semua area busana maupun pola tabur kain.",
+        "peringatanPelanggaran": null
+      },
+      "referensi": [
+        "Rahmawati, N. P. N. (2017). Benang Bintik, Motif Batik Khas Dayak Kalimantan Tengah. Jakarta: Kemdikbud.",
+        "Dokumentasi Ragam Flora Lokal Kalimantan Tengah (Stenochlaena palustris)."
+      ]
+    },
+    {
+      "id": "kambang_munduk",
+      "nama": "Kambang Munduk (Kembang Mengkudu)",
+      "nama_alternatif": [
+        "Bunga Mengkudu",
+        "Kambang Mengkudu"
+      ],
+      "sub_suku": [
+        "Dayak Ngaju",
+        "Masyarakat Kalimantan Tengah"
+      ],
+      "kategori": "flora_dan_alam",
+      "tingkat_kesakralan": "rendah_ornamental",
+      "svg_path": "/data/assets/motifs/kambang_munduk.svg",
+      "makna_singkat_ui": "Stilisasi bunga tanaman mengkudu (Morinda citrifolia) yang dikenal kaya manfaat pengobatan tradisi. Motif Kambang Munduk melambangkan ketulusan berbagi kebaikan, keselarasan sosial, dan kehangatan kekeluargaan.",
+      "makna_mendalam": "Dalam khazanah Benang Bintik Kalimantan Tengah yang dicatat oleh peneliti Universitas Palangka Raya, bunga mengkudu disebut secara lokal sebagai Kambang Munduk. Meskipun buah dan pohonnya sederhana, khasiatnya bagi kesehatan menjadikan kelopak bunganya simbol pribadi yang memberi manfaat tulus bagi lingkungan sekitar serta kerap menghiasi blus wanita dan kemeja harian.",
+      "anatomi_visual": [
+        "Mahkota Kelopak Bintang Segi Lima/Enam: Pusat bunga geometris bercahaya.",
+        "Putik Inti Berbintik (Cecek): Ciri khas pengisian motif Benang Bintik.",
+        "Dedaunan Mengkudu Berpasangan: Membentuk pola jajar genjang dan simetri radial."
+      ],
+      "unsur_geometri_jikt": "Jajar genjang pada formasi daun dan simetri radial kelopak bunga",
+      "default_colors": {
+        "primary": "#F8F6F0",
+        "secondary": "#D99B1E",
+        "accent": "#166534",
+        "outline": "#18181B",
+        "detail": "#B91C1C"
+      },
+      "constraints": {
+        "enforcementLevel": "free",
+        "allowRotation": true,
+        "minRotationDeg": -180,
+        "maxRotationDeg": 180,
+        "allowFlipHorizontal": true,
+        "allowFlipVertical": true,
+        "allowUpsideDown": true,
+        "recommendedZones": [
+          "dada_kiri",
+          "dada_kanan",
+          "badan_bawah",
+          "lengan_kiri",
+          "lengan_kanan",
+          "punggung_tengah",
+          "bidang_tengah_kain"
+        ],
+        "allowedZones": [
+          "bahu_kiri",
+          "bahu_kanan",
+          "dada_kiri",
+          "dada_kanan",
+          "dada_tengah",
+          "plaket_kancing",
+          "pinggang_tengah",
+          "badan_bawah",
+          "ujung_bawah",
+          "punggung_atas",
+          "punggung_tengah",
+          "punggung_bawah",
+          "lengan_kiri",
+          "lengan_kanan",
+          "ujung_lengan",
+          "sumbu_sentral_kain",
+          "bidang_atas_kain",
+          "bidang_tengah_kain",
+          "bidang_bawah_kain",
+          "tepi_atas_kain",
+          "tepi_bawah_kain",
+          "pinggiran_kiri_kanan"
+        ],
+        "forbiddenZones": [],
+        "pakemMessage": "Motif Bebas Ornamental: Kambang Munduk bebas diputar dan disusun berulang (tesselasi/pola tabur) di mana saja, sangat selaras untuk blus wanita maupun aksen kemeja.",
+        "peringatanPelanggaran": null
+      },
+      "referensi": [
+        "Rahmawati, L., Nyoto, & Pinardi, J. (2024). JIKT, 15(2), 271-279 (Gambar & Tabel: Kambang Munduk). DOI: 10.37304/jikt.v15i2.331"
+      ]
+    },
+    {
+      "id": "pucuk_rabung",
+      "nama": "Pucuk Rabung (Tunas Rebung)",
+      "nama_alternatif": [
+        "Tumpal Pucuk Rebung"
+      ],
+      "sub_suku": [
+        "Rumpun Kalimantan",
+        "Adaptasi Benang Bintik Kalteng"
+      ],
+      "kategori": "flora_dan_alam",
+      "tingkat_kesakralan": "sekunder_penguat",
+      "svg_path": "/data/assets/motifs/pucuk_rabung.svg",
+      "makna_singkat_ui": "Barisan segitiga runcing menyerupai tunas bambu muda yang melambangkan pertumbuhan tiada henti, keuletan hidup, dan kekompakan bergotong-royong. Seperti rumpun bambu yang lentur namun kokoh menahan badai, motif ini mendoakan keteguhan pemakainya.",
+      "makna_mendalam": "Pucuk Rabung adalah motif geometris segitiga berderet yang menjadi elemen tepi (tumpal) favorit pada kain dan busana adat di Kalimantan, termasuk ragam Benang Bintik. Tunas rebung bermakna manusia bertumbuh dari fase lembut menuju keteguhan budi pekerti, sementara sifat bambu yang tumbuh berumpun menggambarkan nilai persatuan, rakat mufakat, serta perlindungan bingkai kain.",
+      "anatomi_visual": [
+        "Segitiga Sama Kaki Berderet (Tumpal): Puncak runcing menuju pertumbuhan baru.",
+        "Isian Garis Sejajar & Sulur Kecil di Dalam Segitiga: Simbol ketekunan dan keselarasan bertahap.",
+        "Garis Dasar Pengikat Rumpun: Fondasi kebersamaan masyarakat."
+      ],
+      "unsur_geometri_jikt": "Segitiga sama kaki dan translasi berjajar sepanjang sumbu tepi",
+      "default_colors": {
+        "primary": "#D99B1E",
+        "secondary": "#166534",
+        "accent": "#B91C1C",
+        "outline": "#18181B",
+        "detail": "#F8F6F0"
+      },
+      "constraints": {
+        "enforcementLevel": "advisory",
+        "allowRotation": true,
+        "minRotationDeg": -180,
+        "maxRotationDeg": 180,
+        "allowFlipHorizontal": true,
+        "allowFlipVertical": true,
+        "allowUpsideDown": true,
+        "recommendedZones": [
+          "ujung_bawah",
+          "ujung_lengan",
+          "plaket_kancing",
+          "tepi_atas_kain",
+          "tepi_bawah_kain",
+          "pinggiran_kiri_kanan"
+        ],
+        "allowedZones": [
+          "bahu_kiri",
+          "bahu_kanan",
+          "dada_kiri",
+          "dada_kanan",
+          "dada_tengah",
+          "plaket_kancing",
+          "pinggang_tengah",
+          "badan_bawah",
+          "ujung_bawah",
+          "punggung_atas",
+          "punggung_tengah",
+          "punggung_bawah",
+          "lengan_kiri",
+          "lengan_kanan",
+          "ujung_lengan",
+          "sumbu_sentral_kain",
+          "bidang_atas_kain",
+          "bidang_tengah_kain",
+          "bidang_bawah_kain",
+          "tepi_atas_kain",
+          "tepi_bawah_kain",
+          "pinggiran_kiri_kanan"
+        ],
+        "forbiddenZones": [],
+        "pakemMessage": "Saran Estetika Pakem: Pucuk Rabung ideal digunakan sebagai motif pinggiran/tumpal di ujung bawah baju, manset lengan, plaket kancing, atau bingkai tepi kain dengan ujung lancip mengarah keluar atau ke atas.",
+        "peringatanPelanggaran": {
+          "rotasi": "Tips Pakem: Untuk makna pertumbuhan, ujung segitiga Pucuk Rabung umumnya diarahkan ke atas atau ke arah luar garis tepi kain."
+        }
+      },
+      "referensi": [
+        "Kajian Ragam Hias Geometris Pucuk Rabung pada Tekstil Tradisional Kalimantan (Kemdikbud / UPR)."
+      ]
+    },
+    {
+      "id": "gumin_tambun",
+      "nama": "Gumin Tambun",
+      "nama_alternatif": [
+        "Ukiran Pintu Gumin Tambun"
+      ],
+      "sub_suku": [
+        "Dayak Kalimantan Tengah"
+      ],
+      "kategori": "geometris_dan_harmoni",
+      "tingkat_kesakralan": "sekunder_penguat",
+      "svg_path": "/data/assets/motifs/gumin_tambun.svg",
+      "makna_singkat_ui": "Motif sulur melilit yang terinspirasi dari ukiran bingkai pintu rumah tradisional Kalimantan Tengah. Gumin Tambun melambangkan keberuntungan, kelimpahan rezeki, dan ketenteraman batin yang dijaga secara lembut agar tidak keluar dari rumah tangga.",
+      "makna_mendalam": "Berdasarkan dokumentasi iWareBatik dan penelitian etnomatematika di Kalimantan Tengah, Gumin Tambun berbentuk pola persegi berhias lilitan sulur yang berakar dari tradisi ukiran gerbang/pintu utama rumah adat. Secara filosofis, lilitan yang rapi melambangkan 'penjaga yang halus dan penuh kebijaksanaan' agar kemakmuran serta keharmonisan yang telah masuk ke dalam kehidupan pemakainya tetap terjaga langgeng.",
+      "anatomi_visual": [
+        "Bingkai Persegi Geometris Berdampingan: Ketertiban dan kokohnya batas rumah.",
+        "Sulur Melilit Simetris Empat Arah: Penjagaan rezeki dari segala penjuru.",
+        "Pusat Inti Berlian / Bunga Kecil: Titik keseimbangan kedamaian batin."
+      ],
+      "unsur_geometri_jikt": "Persegi berbingkai dan simetri lipat empat arah",
+      "default_colors": {
+        "primary": "#D99B1E",
+        "secondary": "#5C3A21",
+        "accent": "#F8F6F0",
+        "outline": "#18181B",
+        "detail": "#B91C1C"
+      },
+      "constraints": {
+        "enforcementLevel": "free",
+        "allowRotation": true,
+        "minRotationDeg": -180,
+        "maxRotationDeg": 180,
+        "allowFlipHorizontal": true,
+        "allowFlipVertical": true,
+        "allowUpsideDown": true,
+        "recommendedZones": [
+          "plaket_kancing",
+          "ujung_lengan",
+          "ujung_bawah",
+          "dada_kiri",
+          "dada_kanan",
+          "pinggiran_kiri_kanan",
+          "tepi_atas_kain",
+          "tepi_bawah_kain"
+        ],
+        "allowedZones": [
+          "bahu_kiri",
+          "bahu_kanan",
+          "dada_kiri",
+          "dada_kanan",
+          "dada_tengah",
+          "plaket_kancing",
+          "pinggang_tengah",
+          "badan_bawah",
+          "ujung_bawah",
+          "punggung_atas",
+          "punggung_tengah",
+          "punggung_bawah",
+          "lengan_kiri",
+          "lengan_kanan",
+          "ujung_lengan",
+          "sumbu_sentral_kain",
+          "bidang_atas_kain",
+          "bidang_tengah_kain",
+          "bidang_bawah_kain",
+          "tepi_atas_kain",
+          "tepi_bawah_kain",
+          "pinggiran_kiri_kanan"
+        ],
+        "forbiddenZones": [],
+        "pakemMessage": "Motif Bebas Simetris: Gumin Tambun sangat serasi sebagai bingkai plaket kancing, manset, maupun tepi kain tanpa batasan rotasi.",
+        "peringatanPelanggaran": null
+      },
+      "referensi": [
+        "Rahmawati, L., Nyoto, & Pinardi, J. (2024). JIKT, 15(2), 271-279 (Tabel 1: Gumin Tambun). DOI: 10.37304/jikt.v15i2.331",
+        "iWareBatik. Motif Gumin Tambun Kalimantan Tengah."
+      ]
+    },
+    {
+      "id": "rampang_garantung",
+      "nama": "Rampang Garantung (Repang Garantung)",
+      "nama_alternatif": [
+        "Garantung Gong Dayak"
+      ],
+      "sub_suku": [
+        "Dayak Ngaju",
+        "Dayak Ot Danum"
+      ],
+      "kategori": "geometris_dan_harmoni",
+      "tingkat_kesakralan": "sekunder_penguat",
+      "svg_path": "/data/assets/motifs/rampang_garantung.svg",
+      "makna_singkat_ui": "Visualisasi geometris deretan gong adat Dayak (garantung) yang melambangkan keteraturan tatanan sosial, kewibawaan musyawarah, dan keselarasan komunikasi spiritual manusia dengan Sang Pencipta serta sesama.",
+      "makna_mendalam": "Garantung adalah instrumen musik gong suci khas Dayak Ngaju dan Ot Danum yang wajib ditabuh untuk mengawali upacara adat, penyambutan tamu agung, hingga musyawarah hukum adat. Motif Rampang Garantung menerjemahkan susunan gong tersebut menjadi bidang belah ketupat dan persegi panjang simetris yang bermakna bahwa setiap suara individu dalam masyarakat harus berpadu menciptakan harmoni sosial.",
+      "anatomi_visual": [
+        "Medalion Belah Ketupat Konsentris (Pencu Gong): Titik pusat gema kebijaksanaan.",
+        "Bingkai Persegi Panjang Berderet (Rampang): Tatanan irama perangkat gong.",
+        "Bintik Penanda Bunyi di Sekeliling Medali: Gema persatuan adat."
+      ],
+      "unsur_geometri_jikt": "Persegi panjang berbingkai dan belah ketupat konsentris",
+      "default_colors": {
+        "primary": "#D99B1E",
+        "secondary": "#6B141A",
+        "accent": "#F8F6F0",
+        "outline": "#18181B",
+        "detail": "#18181B"
+      },
+      "constraints": {
+        "enforcementLevel": "advisory",
+        "allowRotation": true,
+        "minRotationDeg": -90,
+        "maxRotationDeg": 90,
+        "allowFlipHorizontal": true,
+        "allowFlipVertical": true,
+        "allowUpsideDown": false,
+        "recommendedZones": [
+          "dada_tengah",
+          "plaket_kancing",
+          "pinggang_tengah",
+          "punggung_tengah",
+          "ujung_lengan",
+          "bidang_tengah_kain",
+          "tepi_atas_kain"
+        ],
+        "allowedZones": [
+          "bahu_kiri",
+          "bahu_kanan",
+          "dada_kiri",
+          "dada_kanan",
+          "dada_tengah",
+          "plaket_kancing",
+          "pinggang_tengah",
+          "badan_bawah",
+          "ujung_bawah",
+          "punggung_atas",
+          "punggung_tengah",
+          "punggung_bawah",
+          "lengan_kiri",
+          "lengan_kanan",
+          "ujung_lengan",
+          "sumbu_sentral_kain",
+          "bidang_atas_kain",
+          "bidang_tengah_kain",
+          "bidang_bawah_kain",
+          "tepi_atas_kain",
+          "tepi_bawah_kain",
+          "pinggiran_kiri_kanan"
+        ],
+        "forbiddenZones": [],
+        "pakemMessage": "Saran Estetika Pakem: Rampang Garantung paling harmonis disusun sejajar horizontal atau vertikal (0 atau 90 derajat) pada dada, pinggang, plaket, dan jalur tepi kain.",
+        "peringatanPelanggaran": {
+          "rotasi": "Tips Pakem: Menjaga sumbu Rampang Garantung tetap lurus (0° atau 90°) menonjolkan filosofi keteraturan tatanan adat."
+        }
+      },
+      "referensi": [
+        "Rahmawati, L., Nyoto, & Pinardi, J. (2024). JIKT, 15(2), 271-279 (Tabel 1: Rampang Garantung). DOI: 10.37304/jikt.v15i2.331"
+      ]
+    },
+    {
+      "id": "anggrek_tewu",
+      "nama": "Anggrek Tewu (Anggrek Tebu)",
+      "nama_alternatif": [
+        "Anggrek Harimau Kotawaringin",
+        "Grammatophyllum speciosum"
+      ],
+      "sub_suku": [
+        "Masyarakat Kotawaringin Timur",
+        "Kalimantan Tengah"
+      ],
+      "kategori": "flora_dan_alam",
+      "tingkat_kesakralan": "sekunder_penguat",
+      "svg_path": "/data/assets/motifs/anggrek_tewu.svg",
+      "makna_singkat_ui": "Terinspirasi dari Anggrek Tebu raksasa khas Kalimantan yang hidup menempel pada pohon inang tanpa merusaknya. Motif ini menyimbolkan hidup berdampingan secara rukun, bertumbuh maju bersama, dan saling memberi manfaat antarwarga.",
+      "makna_mendalam": "Masyarakat Kabupaten Kotawaringin Timur dan Kalimantan Tengah mengangkat kearifan lokal flora raksasa Anggrek Tebu (Anggrek Tewu) ke dalam batik Benang Bintik. Berbeda dengan parasit yang mematikan pohon tempat tumbuhnya, anggrek ini memekarkan bunga indah berpola belang tanpa merugikan inangnya—melambangkan etika sosial masyarakat Kalteng yang terbuka, damai, dan saling menguntungkan.",
+      "anatomi_visual": [
+        "Tangkai Panjang Menjulang dengan Kuntum Berderet: Pertumbuhan tegak penuh martabat.",
+        "Lima Kelopak Bunga Bercorak Totol Harimau: Ciri khas visual Anggrek Tebu.",
+        "Akar Gantung & Daun Lancip Berlengkung: Kehidupan harmonis bersama pepohonan hutan."
+      ],
+      "unsur_geometri_jikt": "Segitiga siku-siku pada susunan daun dan pola radial bunga",
+      "default_colors": {
+        "primary": "#D99B1E",
+        "secondary": "#5C3A21",
+        "accent": "#166534",
+        "outline": "#18181B",
+        "detail": "#F8F6F0"
+      },
+      "constraints": {
+        "enforcementLevel": "advisory",
+        "allowRotation": true,
+        "minRotationDeg": -35,
+        "maxRotationDeg": 35,
+        "allowFlipHorizontal": true,
+        "allowFlipVertical": false,
+        "allowUpsideDown": false,
+        "recommendedZones": [
+          "dada_kiri",
+          "dada_kanan",
+          "badan_bawah",
+          "lengan_kiri",
+          "lengan_kanan",
+          "punggung_tengah",
+          "bidang_tengah_kain"
+        ],
+        "allowedZones": [
+          "bahu_kiri",
+          "bahu_kanan",
+          "dada_kiri",
+          "dada_kanan",
+          "dada_tengah",
+          "plaket_kancing",
+          "pinggang_tengah",
+          "badan_bawah",
+          "ujung_bawah",
+          "punggung_atas",
+          "punggung_tengah",
+          "punggung_bawah",
+          "lengan_kiri",
+          "lengan_kanan",
+          "ujung_lengan",
+          "sumbu_sentral_kain",
+          "bidang_atas_kain",
+          "bidang_tengah_kain",
+          "bidang_bawah_kain",
+          "tepi_atas_kain",
+          "pinggiran_kiri_kanan"
+        ],
+        "forbiddenZones": [],
+        "pakemMessage": "Saran Estetika Pakem: Tangkai Anggrek Tewu tampak paling alami dan anggun apabila tumbuh menghadap ke atas atau sedikit menyerong (+/- 35 derajat).",
+        "peringatanPelanggaran": {
+          "rotasi": "Tips Pakem: Usahakan arah mekar tangkai Anggrek Tewu tidak terbalik ke bawah agar tampil alami."
+        }
+      },
+      "referensi": [
+        "Rahmawati, L., Nyoto, & Pinardi, J. (2024). JIKT, 15(2), 271-279 (Anggrek Tewu). DOI: 10.37304/jikt.v15i2.331",
+        "iWareBatik. Motif Anggrek Tewu Kotawaringin Timur, Kalimantan Tengah."
+      ]
+    }
+  ]
+}

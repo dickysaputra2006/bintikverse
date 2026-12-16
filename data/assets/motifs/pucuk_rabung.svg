@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" role="img" aria-label="Motif Tumpal Pucuk Rabung Kalimantan">
+  <g id="tunas-kecil-lembah">
+    <polygon points="109,68 129,128 89,128" fill="#F8F6F0" stroke="#18181B" stroke-width="2" data-color-role="detail"/>
+    <polygon points="109,88 120,128 98,128" fill="#D99B1E" stroke="#18181B" stroke-width="1.5" data-color-role="primary"/>    <polygon points="211,68 231,128 191,128" fill="#F8F6F0" stroke="#18181B" stroke-width="2" data-color-role="detail"/>
+    <polygon points="211,88 222,128 200,128" fill="#D99B1E" stroke="#18181B" stroke-width="1.5" data-color-role="primary"/>
+  </g>
+  <g id="deretan-segitiga-pucuk-rabung">
+    <polygon points="58,16 104,128 12,128" fill="#D99B1E" stroke="#18181B" stroke-width="2.6" stroke-linejoin="round" data-color-role="primary"/>
+    <polygon points="58,38 90,128 26,128" fill="#166534" stroke="#18181B" stroke-width="2" data-color-role="secondary"/>
+    <polygon points="58,62 76,128 40,128" fill="#B91C1C" stroke="#18181B" stroke-width="1.8" data-color-role="accent"/>
+    <line x1="58" y1="20" x2="58" y2="128" stroke="#F8F6F0" stroke-width="1.8" data-color-role="detail"/>
+    <circle cx="58" cy="44" r="2.2" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="58" cy="76" r="2.2" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="58" cy="108" r="2.2" fill="#F8F6F0" data-color-role="detail"/>    <polygon points="160,16 206,128 114,128" fill="#D99B1E" stroke="#18181B" stroke-width="2.6" stroke-linejoin="round" data-color-role="primary"/>
+    <polygon points="160,38 192,128 128,128" fill="#166534" stroke="#18181B" stroke-width="2" data-color-role="secondary"/>
+    <polygon points="160,62 178,128 142,128" fill="#B91C1C" stroke="#18181B" stroke-width="1.8" data-color-role="accent"/>
+    <line x1="160" y1="20" x2="160" y2="128" stroke="#F8F6F0" stroke-width="1.8" data-color-role="detail"/>
+    <circle cx="160" cy="44" r="2.2" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="160" cy="76" r="2.2" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="160" cy="108" r="2.2" fill="#F8F6F0" data-color-role="detail"/>    <polygon points="262,16 308,128 216,128" fill="#D99B1E" stroke="#18181B" stroke-width="2.6" stroke-linejoin="round" data-color-role="primary"/>
+    <polygon points="262,38 294,128 230,128" fill="#166534" stroke="#18181B" stroke-width="2" data-color-role="secondary"/>
+    <polygon points="262,62 280,128 244,128" fill="#B91C1C" stroke="#18181B" stroke-width="1.8" data-color-role="accent"/>
+    <line x1="262" y1="20" x2="262" y2="128" stroke="#F8F6F0" stroke-width="1.8" data-color-role="detail"/>
+    <circle cx="262" cy="44" r="2.2" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="262" cy="76" r="2.2" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="262" cy="108" r="2.2" fill="#F8F6F0" data-color-role="detail"/>
+  </g>
+  <g id="jalur-dasar-tumpal">
+    <rect x="10" y="128" width="300" height="20" fill="#18181B" stroke="#18181B" stroke-width="2" data-color-role="outline"/>
+    <line x1="14" y1="138" x2="306" y2="138" stroke="#D99B1E" stroke-width="2" stroke-dasharray="6 6" data-color-role="primary"/>
+  </g>
+</svg>

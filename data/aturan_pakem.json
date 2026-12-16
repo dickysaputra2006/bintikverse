@@ -1,0 +1,175 @@
+{
+  "metadata": {
+    "judul": "Matriks Aturan Pakem (Cultural Constraints Engine) BintikVerse",
+    "versi": "2.0.0",
+    "prinsip_validasi": "Berfokus pada 1 Pakem Utama yakni Batang Garing (tegak 0° sesuai pelindungan nilai ekspresi budaya tradisional UU Hak Cipta No. 28/2014 Pasal 38 ayat 3) yang berharmoni dengan motif pendukung dan motif fleksibel khas Kalimantan Tengah.",
+    "tingkat_penegakan": {
+      "strict": "Kunci otomatis (auto-clamp rotasi, nonaktifkan flip vertikal, blokir drop pada zona terlarang dengan toast peringatan pakem).",
+      "advisory": "Izinkan penempatan bebas namun tampilkan lencana tips estetika/pakem non-pemblokir pada panel inspektor.",
+      "free": "Bebas diputar (-180 hingga +180 derajat), dicerminkan horizontal/vertikal, dan ditempatkan di seluruh zona."
+    }
+  },
+  "zona_penempatan": {
+    "bahu_kiri": {
+      "label": "Bahu Kiri",
+      "hierarki_kosmos": "atas",
+      "jenis_media": "pakaian",
+      "deskripsi": "Area pundak kiri tampak depan/belakang; cocok untuk motif ringan, Tingang kecil, atau sambungan sulur."
+    },
+    "bahu_kanan": {
+      "label": "Bahu Kanan",
+      "hierarki_kosmos": "atas",
+      "jenis_media": "pakaian",
+      "deskripsi": "Area pundak kanan tampak depan/belakang; menjaga keseimbangan simetri dengan bahu kiri."
+    },
+    "dada_kiri": {
+      "label": "Dada Kiri",
+      "hierarki_kosmos": "atas",
+      "jenis_media": "pakaian",
+      "deskripsi": "Posisi saku/dada kiri; zona favorit emblem utama kemeja resmi Benang Bintik."
+    },
+    "dada_kanan": {
+      "label": "Dada Kanan",
+      "hierarki_kosmos": "atas",
+      "jenis_media": "pakaian",
+      "deskripsi": "Area dada kanan; ideal untuk penyeimbang motif kiri atau penempatan sepasang."
+    },
+    "dada_tengah": {
+      "label": "Dada Tengah / Pusat Depan",
+      "hierarki_kosmos": "atas",
+      "jenis_media": "pakaian",
+      "deskripsi": "Bidang utama dada depan; zona paling mulia untuk Batang Garing, Talawang, Burung Tingang, maupun Huma Betang."
+    },
+    "plaket_kancing": {
+      "label": "Jalur Plaket Kancing",
+      "hierarki_kosmos": "tengah",
+      "jenis_media": "pakaian",
+      "deskripsi": "Lajur vertikal tengah depan sepanjang garis kancing; cocok untuk sulur simetris, Bajakah Kalalawit, Pucuk Rabung, atau Gumin Tambun."
+    },
+    "pinggang_tengah": {
+      "label": "Area Pinggang",
+      "hierarki_kosmos": "tengah",
+      "jenis_media": "pakaian",
+      "deskripsi": "Pita horizontal area tengah-bawah; ideal untuk sabuk Huma Betang, Rampang Garantung, maupun Naga/Jata."
+    },
+    "badan_bawah": {
+      "label": "Badan Bawah (Di Atas Pinggul)",
+      "hierarki_kosmos": "bawah_aman",
+      "jenis_media": "pakaian",
+      "deskripsi": "Bidang bawah kemeja/blus sebelum garis kelim; cocok untuk Balanga pangkal Batang Garing, Jata, dan motif flora tabur."
+    },
+    "ujung_bawah": {
+      "label": "Kelim / Ujung Bawah Pakaian",
+      "hierarki_kosmos": "tepi_terbawah",
+      "jenis_media": "pakaian",
+      "deskripsi": "Garis kelim paling bawah pakaian; dikhususkan untuk tumpal Pucuk Rabung, pinggiran geometris, dan sulur—dilarang bagi simbol sakral utama."
+    },
+    "punggung_atas": {
+      "label": "Punggung Atas (Yoke)",
+      "hierarki_kosmos": "atas",
+      "jenis_media": "pakaian",
+      "deskripsi": "Area bahu belakang bagian atas; sangat terhormat untuk rentangan sayap Burung Tingang atau puncak Batang Garing."
+    },
+    "punggung_tengah": {
+      "label": "Punggung Tengah",
+      "hierarki_kosmos": "atas",
+      "jenis_media": "pakaian",
+      "deskripsi": "Kanvas utama bagian belakang busana untuk komposisi utuh Batang Garing, Huma Betang, atau Talawang besar."
+    },
+    "punggung_bawah": {
+      "label": "Punggung Bawah",
+      "hierarki_kosmos": "bawah_aman",
+      "jenis_media": "pakaian",
+      "deskripsi": "Bagian belakang bawah di atas garis kelim; cocok untuk lanjutan motif flora, Balanga, dan Naga/Jata."
+    },
+    "lengan_kiri": {
+      "label": "Lengan Kiri",
+      "hierarki_kosmos": "tengah",
+      "jenis_media": "pakaian",
+      "deskripsi": "Bidang lengan kiri; ideal untuk Talawang kecil, Mandau menyilang, sulur Kalalawit, dan flora."
+    },
+    "lengan_kanan": {
+      "label": "Lengan Kanan",
+      "hierarki_kosmos": "tengah",
+      "jenis_media": "pakaian",
+      "deskripsi": "Bidang lengan kanan; mengimbangi tata letak lengan kiri."
+    },
+    "ujung_lengan": {
+      "label": "Manset / Ujung Lengan",
+      "hierarki_kosmos": "tepi_lengan",
+      "jenis_media": "pakaian",
+      "deskripsi": "Jalur tepi pergelangan atau ujung lengan pendek; serasi untuk barisan Pucuk Rabung, Gumin Tambun, atau Rampang Garantung."
+    },
+    "sumbu_sentral_kain": {
+      "label": "Sumbu Sentral Kain Utuh",
+      "hierarki_kosmos": "atas",
+      "jenis_media": "kain_utuh",
+      "deskripsi": "Poros utama tengah lembaran kain 2,5 m x 1,15 m sebagai pusat komposisi batik tulis maupun cap."
+    },
+    "bidang_atas_kain": {
+      "label": "Bidang Atas Lembaran Kain",
+      "hierarki_kosmos": "atas",
+      "jenis_media": "kain_utuh",
+      "deskripsi": "Sepertiga atas kain; zona paling sesuai bagi Dunia Atas (Burung Tingang, puncak tombak Batang Garing)."
+    },
+    "bidang_tengah_kain": {
+      "label": "Bidang Tengah Lembaran Kain",
+      "hierarki_kosmos": "tengah",
+      "jenis_media": "kain_utuh",
+      "deskripsi": "Area badan kain terluas untuk susunan ritmis flora, Huma Betang, Rampang Garantung, dan elemen tengah Batang Garing."
+    },
+    "bidang_bawah_kain": {
+      "label": "Bidang Bawah Kain (Di Atas Tumpal)",
+      "hierarki_kosmos": "bawah_aman",
+      "jenis_media": "kain_utuh",
+      "deskripsi": "Sepertiga bawah sebelum tumpal kain; lokasi kosmologis tepat bagi Balanga/Runjan dan Naga Jata bila dipadukan tegak dengan Batang Garing."
+    },
+    "tepi_atas_kain": {
+      "label": "Tepi Atas Kain (Serat/List)",
+      "hierarki_kosmos": "tepi_atas",
+      "jenis_media": "kain_utuh",
+      "deskripsi": "Pita pinggir atas kain; cocok untuk ornamen geometris Gumin Tambun, Pucuk Rabung, dan Rampang Garantung."
+    },
+    "tepi_bawah_kain": {
+      "label": "Tepi Bawah Kain (Area Tumpal / Terinjak)",
+      "hierarki_kosmos": "tepi_terbawah",
+      "jenis_media": "kain_utuh",
+      "deskripsi": "Garis paling bawah saat kain dililit sebagai sarung/jarik (area paling dekat lantai/kaki). Dikhususkan untuk tumpal dan sulur; dilarang bagi motif sakral utama."
+    },
+    "pinggiran_kiri_kanan": {
+      "label": "Kepala & Pinggiran Samping Kain",
+      "hierarki_kosmos": "tepi_samping",
+      "jenis_media": "kain_utuh",
+      "deskripsi": "Jalur vertikal kiri-kanan lembaran 2,5 m; ideal untuk deretan Pucuk Rabung, Bajakah Kalalawit, dan Gumin Tambun."
+    }
+  },
+  "aturan_kombinasi_kosmologi": [
+    {
+      "id": "poros_batang_garing_ngaju",
+      "nama": "Poros Kosmologi Tiga Dunia Batang Garing",
+      "motif_atas": ["batang_garing"],
+      "motif_tengah": ["anggrek_tewu", "rampang_garantung"],
+      "motif_bawah": ["pucuk_rabung"],
+      "pesan_ui": "Fokus Pakem Utama Batang Garing: Pertahankan Batang Garing tegak 0° pada sumbu tengah/dada/punggung sebagai poros Tiga Dunia (Atas, Tengah, Bawah), dibingkai motif pendukung seperti Anggrek Tewu, Rampang Garantung, dan tumpal Pucuk Rabung."
+    },
+    {
+      "id": "keserasian_kalalawit_penghubung",
+      "nama": "Sulur Penghubung Antar-Motif",
+      "motif_pengisi": ["bajakah_kalalawit", "kelakai", "kambang_munduk", "gumin_tambun"],
+      "pesan_ui": "Tips Desain Benang Bintik: Gunakan Bajakah Kalalawit, Kelakai, Kambang Munduk, atau Gumin Tambun di ruang kosong sekitar Batang Garing sebagai pengikat komposisi dan simbol tali persaudaraan."
+    }
+  ],
+  "batas_kuota_pakem": {
+    "max_distinct_strict_manual": 1,
+    "autogen_strict_min": 1,
+    "autogen_strict_max": 1,
+    "autogen_advisory_min": 0,
+    "autogen_advisory_max": 2,
+    "autogen_free_min": 1,
+    "autogen_free_max": 3,
+    "autogen_total_min": 2,
+    "autogen_total_max": 6,
+    "pesan_batas_strict": "BintikVerse berfokus pada 1 Pakem Utama yakni Batang Garing agar poros filosofi tetap jernih dan selaras dengan kajian budaya (JIKT 2025; UU No. 28/2014 Pasal 38 ayat 3). Padukan dengan motif pendukung/fleksibel seperti Bajakah Kalalawit, Anggrek Tewu, atau Pucuk Rabung."
+  },
+  "aturan_larangan_gabung_pakem": []
+}

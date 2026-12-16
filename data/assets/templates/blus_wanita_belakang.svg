@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 740" role="img" aria-label="Pola Blus Wanita (Tampak Belakang)">
+  <defs>
+    <clipPath id="clip-garment-body">
+      <path d="M 398 102 Q 450 120 502 102 L 600 140 L 788 468 L 726 502 L 618 280 C 610 340 598 378 602 415 C 612 475 628 532 630 574 Q 450 588 270 574 C 272 532 288 475 298 415 C 302 378 290 340 282 280 L 174 502 L 112 468 L 300 140 Z"/>
+    </clipPath>
+  </defs>
+  <g id="fabric-base" data-color-role="fabric-base">
+    <path d="M 398 102 Q 450 120 502 102 L 600 140 L 788 468 L 726 502 L 618 280 C 610 340 598 378 602 415 C 612 475 628 532 630 574 Q 450 588 270 574 C 272 532 288 475 298 415 C 302 378 290 340 282 280 L 174 502 L 112 468 L 300 140 Z" fill="#F5F2EB" stroke="#27272A" stroke-width="2.4" stroke-linejoin="round" data-color-role="fabric-base"/>
+  </g>
+  <g id="garment-details" pointer-events="none">
+    <path d="M 398 102 Q 450 84 502 102 L 498 120 Q 450 132 402 120 Z" fill="#F5F2EB" stroke="#27272A" stroke-width="2" data-color-role="fabric-base"/>
+    <!-- Back Waist Shaping Darts -->
+    <path d="M 366 290 Q 372 372 362 455" fill="none" stroke="#71717A" stroke-width="1.2"/>
+    <path d="M 534 290 Q 528 372 538 455" fill="none" stroke="#71717A" stroke-width="1.2"/>
+    <line x1="450" y1="128" x2="450" y2="574" stroke="#71717A" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M 300 140 Q 290 212 282 280" fill="none" stroke="#27272A" stroke-width="1.8"/>
+    <path d="M 600 140 Q 610 212 618 280" fill="none" stroke="#27272A" stroke-width="1.8"/>
+    <path d="M 126 442 L 188 475" fill="none" stroke="#27272A" stroke-width="1.8"/>
+    <path d="M 774 442 L 712 475" fill="none" stroke="#27272A" stroke-width="1.8"/>
+    <path d="M 272 562 Q 450 576 628 562" fill="none" stroke="#71717A" stroke-width="1" stroke-dasharray="4 3"/>
+  </g>
+</svg>

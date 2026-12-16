@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env*
+
+# Tidak ikut diunggah (repo publik)
+PPT/
+SKILL-DESAIN.md
+AGENTS.md
+instruksi_proyek_untuk_ai_coding_agent.md
+panduan_riset_data_motif_benang_bintik.md
+PANDUAN-BAZAR.md

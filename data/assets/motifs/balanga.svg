@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" role="img" aria-label="Motif Guci / Balanga Dayak Ngaju">
+  <g id="kaki-dan-penyangga">
+    <path d="M 64 218 L 156 218 L 166 242 L 54 242 Z" fill="#D99B1E" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round" data-color-role="secondary"/>
+    <circle cx="71.5" cy="230.0" r="2.0" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="82.5" cy="230.0" r="2.0" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="93.5" cy="230.0" r="2.0" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="104.5" cy="230.0" r="2.0" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="115.5" cy="230.0" r="2.0" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="126.5" cy="230.0" r="2.0" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="137.5" cy="230.0" r="2.0" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="148.5" cy="230.0" r="2.0" fill="#F8F6F0" data-color-role="detail"/>
+  </g>
+  <g id="kuping-pegangan-balanga">
+    <path d="M 70 84 C 44 76 32 104 48 124 C 54 130 62 128 64 120" fill="none" stroke="#18181B" stroke-width="7" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 70 84 C 44 76 32 104 48 124 C 54 130 62 128 64 120" fill="none" stroke="#D99B1E" stroke-width="3.2" stroke-linecap="round" data-color-role="secondary"/>
+    <path d="M 150 84 C 176 76 188 104 172 124 C 166 130 158 128 156 120" fill="none" stroke="#18181B" stroke-width="7" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 150 84 C 176 76 188 104 172 124 C 166 130 158 128 156 120" fill="none" stroke="#D99B1E" stroke-width="3.2" stroke-linecap="round" data-color-role="secondary"/>
+  </g>
+  <g id="badan-guci-balanga">
+    <path d="M 76 58 L 144 58 L 140 76 C 176 96 180 176 150 218 L 70 218 C 40 176 44 96 80 76 Z" fill="#9E1B1E" stroke="#18181B" stroke-width="2.8" stroke-linejoin="round" data-color-role="primary"/>
+    <!-- Decorative Shoulder & Base Bands -->
+    <path d="M 68 92 Q 110 104 152 92 L 158 106 Q 110 118 62 106 Z" fill="#D99B1E" stroke="#18181B" stroke-width="1.8" data-color-role="secondary"/>
+    <path d="M 62 192 Q 110 202 158 192 L 152 206 Q 110 214 68 206 Z" fill="#166534" stroke="#18181B" stroke-width="1.8" data-color-role="accent"/>
+    <!-- Central Ornamental Medallion with Kalalawit Tendrils -->
+    <polygon points="110,116 144,150 110,184 76,150" fill="#D99B1E" stroke="#18181B" stroke-width="2.2" data-color-role="secondary"/>
+    <polygon points="110,127 133,150 110,173 87,150" fill="#166534" stroke="#18181B" stroke-width="1.8" data-color-role="accent"/>
+    <circle cx="110" cy="150" r="8" fill="#F8F6F0" stroke="#18181B" stroke-width="1.8" data-color-role="detail"/>
+    <!-- Kalalawit vines flanking medallion -->
+    <path d="M 73.0 150.0 L 71.8 154.1 L 69.1 157.3 L 65.6 159.2 L 61.7 159.4 L 58.2 158.2 L 55.6 155.9 L 54.2 152.8 L 54.1 149.6 L 55.3 146.7 L 57.4 144.6 L 59.9 143.6 L 62.5 143.7 L 64.8 144.8 L 66.3 146.5 L 66.9 148.5 L 66.7 150.5 L 65.8 152.1 L 64.4 153.2 L 62.9 153.5 L 61.5 153.2 L 60.5 152.4 L 60.0 151.4" fill="none" stroke="#F8F6F0" stroke-width="2.2" data-color-role="detail"/>
+    <path d="M 147.0 150.0 L 148.2 154.1 L 150.9 157.3 L 154.4 159.2 L 158.3 159.4 L 161.8 158.2 L 164.4 155.9 L 165.8 152.8 L 165.9 149.6 L 164.7 146.7 L 162.6 144.6 L 160.1 143.6 L 157.5 143.7 L 155.2 144.8 L 153.7 146.5 L 153.1 148.5 L 153.3 150.5 L 154.2 152.1 L 155.6 153.2 L 157.1 153.5 L 158.5 153.2 L 159.5 152.4 L 160.0 151.4" fill="none" stroke="#F8F6F0" stroke-width="2.2" data-color-role="detail"/>
+    <circle cx="77.4" cy="100.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="88.3" cy="100.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="99.1" cy="100.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="110.0" cy="100.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="120.9" cy="100.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="131.7" cy="100.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="142.6" cy="100.0" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+  </g>
+  <g id="mulut-suci-atas">
+    <path d="M 64 28 Q 110 38 156 28 L 146 58 Q 110 66 74 58 Z" fill="#D99B1E" stroke="#18181B" stroke-width="2.6" stroke-linejoin="round" data-color-role="secondary"/>
+    <ellipse cx="110" cy="28" rx="46" ry="8" fill="#1E3A5F" stroke="#18181B" stroke-width="2.4" data-color-role="accent"/>
+    <ellipse cx="110" cy="28" rx="30" ry="4" fill="#F8F6F0" opacity="0.7" data-color-role="detail"/>
+  </g>
+</svg>

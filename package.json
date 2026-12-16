@@ -1,0 +1,34 @@
+{
+  "name": "bintikverse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Platform 2D Visual Customizer Busana Benang Bintik Khas Dayak Kalimantan Tengah",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fabric": "^7.4.0",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.73.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.4.6",
+    "jsdom": "^28.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.0"
+  }
+}

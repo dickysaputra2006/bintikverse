@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Motif Bajakah Kalalawit Kalimantan Tengah">
+  <g id="jalinan-sulur-bajakah">
+    <!-- Intersecting Diagonal Vine Axes -->
+    <path d="M 24 24 Q 78 60 120 120 Q 162 180 216 216" fill="none" stroke="#18181B" stroke-width="8" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 24 24 Q 78 60 120 120 Q 162 180 216 216" fill="none" stroke="#166534" stroke-width="4.5" stroke-linecap="round" data-color-role="primary"/>
+    <path d="M 216 24 Q 162 60 120 120 Q 78 180 24 216" fill="none" stroke="#18181B" stroke-width="8" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 216 24 Q 162 60 120 120 Q 78 180 24 216" fill="none" stroke="#166534" stroke-width="4.5" stroke-linecap="round" data-color-role="primary"/>
+    <!-- Cardinal Tendrils -->
+    <path d="M 120 16 Q 134 68 120 120 Q 106 172 120 224" fill="none" stroke="#D99B1E" stroke-width="3.5" stroke-linecap="round" data-color-role="secondary"/>
+    <path d="M 16 120 Q 68 106 120 120 Q 172 134 224 120" fill="none" stroke="#D99B1E" stroke-width="3.5" stroke-linecap="round" data-color-role="secondary"/>
+  </g>
+  <g id="kait-spiral-kalalawit">
+    <path d="M 56.0 84.0 L 54.0 77.6 L 49.7 72.8 L 44.0 70.3 L 38.0 70.4 L 32.9 72.9 L 29.4 77.2 L 28.1 82.3 L 29.0 87.2 L 31.8 91.1 L 35.7 93.4 L 40.0 93.8 L 43.8 92.4 L 46.5 89.6 L 47.7 86.3 L 47.4 82.9 L 45.8 80.3 L 43.4 78.7 L 40.8 78.3 L 38.5 79.0 L 37.0 80.5 L 36.3 82.3 L 36.5 84.0" fill="none" stroke="#18181B" stroke-width="6" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 56.0 84.0 L 54.0 77.6 L 49.7 72.8 L 44.0 70.3 L 38.0 70.4 L 32.9 72.9 L 29.4 77.2 L 28.1 82.3 L 29.0 87.2 L 31.8 91.1 L 35.7 93.4 L 40.0 93.8 L 43.8 92.4 L 46.5 89.6 L 47.7 86.3 L 47.4 82.9 L 45.8 80.3 L 43.4 78.7 L 40.8 78.3 L 38.5 79.0 L 37.0 80.5 L 36.3 82.3 L 36.5 84.0" fill="none" stroke="#166534" stroke-width="3.6" stroke-linecap="round" data-color-role="primary"/>
+    <path d="M 68.0 40.0 L 70.0 46.4 L 74.3 51.2 L 80.0 53.7 L 86.0 53.6 L 91.1 51.1 L 94.6 46.8 L 95.9 41.7 L 95.0 36.8 L 92.2 32.9 L 88.3 30.6 L 84.0 30.2 L 80.2 31.6 L 77.5 34.4 L 76.3 37.7 L 76.6 41.1 L 78.2 43.7 L 80.6 45.3 L 83.2 45.7 L 85.5 45.0 L 87.0 43.5 L 87.7 41.7 L 87.5 40.0" fill="none" stroke="#18181B" stroke-width="5.5" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 68.0 40.0 L 70.0 46.4 L 74.3 51.2 L 80.0 53.7 L 86.0 53.6 L 91.1 51.1 L 94.6 46.8 L 95.9 41.7 L 95.0 36.8 L 92.2 32.9 L 88.3 30.6 L 84.0 30.2 L 80.2 31.6 L 77.5 34.4 L 76.3 37.7 L 76.6 41.1 L 78.2 43.7 L 80.6 45.3 L 83.2 45.7 L 85.5 45.0 L 87.0 43.5 L 87.7 41.7 L 87.5 40.0" fill="none" stroke="#D99B1E" stroke-width="3.2" stroke-linecap="round" data-color-role="secondary"/>
+    <circle cx="40" cy="84" r="3.5" fill="#D99B1E" stroke="#18181B" stroke-width="1.2" data-color-role="secondary"/>
+    <circle cx="84" cy="40" r="3.5" fill="#B91C1C" stroke="#18181B" stroke-width="1.2" data-color-role="accent"/>
+    <circle cx="68" cy="68" r="5.5" fill="#B91C1C" stroke="#18181B" stroke-width="1.6" data-color-role="accent"/>
+    <path d="M 184.0 84.0 L 186.0 77.6 L 190.3 72.8 L 196.0 70.3 L 202.0 70.4 L 207.1 72.9 L 210.6 77.2 L 211.9 82.3 L 211.0 87.2 L 208.2 91.1 L 204.3 93.4 L 200.0 93.8 L 196.2 92.4 L 193.5 89.6 L 192.3 86.3 L 192.6 82.9 L 194.2 80.3 L 196.6 78.7 L 199.2 78.3 L 201.5 79.0 L 203.0 80.5 L 203.7 82.3 L 203.5 84.0" fill="none" stroke="#18181B" stroke-width="6" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 184.0 84.0 L 186.0 77.6 L 190.3 72.8 L 196.0 70.3 L 202.0 70.4 L 207.1 72.9 L 210.6 77.2 L 211.9 82.3 L 211.0 87.2 L 208.2 91.1 L 204.3 93.4 L 200.0 93.8 L 196.2 92.4 L 193.5 89.6 L 192.3 86.3 L 192.6 82.9 L 194.2 80.3 L 196.6 78.7 L 199.2 78.3 L 201.5 79.0 L 203.0 80.5 L 203.7 82.3 L 203.5 84.0" fill="none" stroke="#166534" stroke-width="3.6" stroke-linecap="round" data-color-role="primary"/>
+    <path d="M 172.0 40.0 L 170.0 46.4 L 165.7 51.2 L 160.0 53.7 L 154.0 53.6 L 148.9 51.1 L 145.4 46.8 L 144.1 41.7 L 145.0 36.8 L 147.8 32.9 L 151.7 30.6 L 156.0 30.2 L 159.8 31.6 L 162.5 34.4 L 163.7 37.7 L 163.4 41.1 L 161.8 43.7 L 159.4 45.3 L 156.8 45.7 L 154.5 45.0 L 153.0 43.5 L 152.3 41.7 L 152.5 40.0" fill="none" stroke="#18181B" stroke-width="5.5" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 172.0 40.0 L 170.0 46.4 L 165.7 51.2 L 160.0 53.7 L 154.0 53.6 L 148.9 51.1 L 145.4 46.8 L 144.1 41.7 L 145.0 36.8 L 147.8 32.9 L 151.7 30.6 L 156.0 30.2 L 159.8 31.6 L 162.5 34.4 L 163.7 37.7 L 163.4 41.1 L 161.8 43.7 L 159.4 45.3 L 156.8 45.7 L 154.5 45.0 L 153.0 43.5 L 152.3 41.7 L 152.5 40.0" fill="none" stroke="#D99B1E" stroke-width="3.2" stroke-linecap="round" data-color-role="secondary"/>
+    <circle cx="200" cy="84" r="3.5" fill="#D99B1E" stroke="#18181B" stroke-width="1.2" data-color-role="secondary"/>
+    <circle cx="156" cy="40" r="3.5" fill="#B91C1C" stroke="#18181B" stroke-width="1.2" data-color-role="accent"/>
+    <circle cx="172" cy="68" r="5.5" fill="#B91C1C" stroke="#18181B" stroke-width="1.6" data-color-role="accent"/>
+    <path d="M 56.0 156.0 L 54.0 162.4 L 49.7 167.2 L 44.0 169.7 L 38.0 169.6 L 32.9 167.1 L 29.4 162.8 L 28.1 157.7 L 29.0 152.8 L 31.8 148.9 L 35.7 146.6 L 40.0 146.2 L 43.8 147.6 L 46.5 150.4 L 47.7 153.7 L 47.4 157.1 L 45.8 159.7 L 43.4 161.3 L 40.8 161.7 L 38.5 161.0 L 37.0 159.5 L 36.3 157.7 L 36.5 156.0" fill="none" stroke="#18181B" stroke-width="6" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 56.0 156.0 L 54.0 162.4 L 49.7 167.2 L 44.0 169.7 L 38.0 169.6 L 32.9 167.1 L 29.4 162.8 L 28.1 157.7 L 29.0 152.8 L 31.8 148.9 L 35.7 146.6 L 40.0 146.2 L 43.8 147.6 L 46.5 150.4 L 47.7 153.7 L 47.4 157.1 L 45.8 159.7 L 43.4 161.3 L 40.8 161.7 L 38.5 161.0 L 37.0 159.5 L 36.3 157.7 L 36.5 156.0" fill="none" stroke="#166534" stroke-width="3.6" stroke-linecap="round" data-color-role="primary"/>
+    <path d="M 68.0 200.0 L 70.0 193.6 L 74.3 188.8 L 80.0 186.3 L 86.0 186.4 L 91.1 188.9 L 94.6 193.2 L 95.9 198.3 L 95.0 203.2 L 92.2 207.1 L 88.3 209.4 L 84.0 209.8 L 80.2 208.4 L 77.5 205.6 L 76.3 202.3 L 76.6 198.9 L 78.2 196.3 L 80.6 194.7 L 83.2 194.3 L 85.5 195.0 L 87.0 196.5 L 87.7 198.3 L 87.5 200.0" fill="none" stroke="#18181B" stroke-width="5.5" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 68.0 200.0 L 70.0 193.6 L 74.3 188.8 L 80.0 186.3 L 86.0 186.4 L 91.1 188.9 L 94.6 193.2 L 95.9 198.3 L 95.0 203.2 L 92.2 207.1 L 88.3 209.4 L 84.0 209.8 L 80.2 208.4 L 77.5 205.6 L 76.3 202.3 L 76.6 198.9 L 78.2 196.3 L 80.6 194.7 L 83.2 194.3 L 85.5 195.0 L 87.0 196.5 L 87.7 198.3 L 87.5 200.0" fill="none" stroke="#D99B1E" stroke-width="3.2" stroke-linecap="round" data-color-role="secondary"/>
+    <circle cx="40" cy="156" r="3.5" fill="#D99B1E" stroke="#18181B" stroke-width="1.2" data-color-role="secondary"/>
+    <circle cx="84" cy="200" r="3.5" fill="#B91C1C" stroke="#18181B" stroke-width="1.2" data-color-role="accent"/>
+    <circle cx="68" cy="172" r="5.5" fill="#B91C1C" stroke="#18181B" stroke-width="1.6" data-color-role="accent"/>
+    <path d="M 184.0 156.0 L 186.0 162.4 L 190.3 167.2 L 196.0 169.7 L 202.0 169.6 L 207.1 167.1 L 210.6 162.8 L 211.9 157.7 L 211.0 152.8 L 208.2 148.9 L 204.3 146.6 L 200.0 146.2 L 196.2 147.6 L 193.5 150.4 L 192.3 153.7 L 192.6 157.1 L 194.2 159.7 L 196.6 161.3 L 199.2 161.7 L 201.5 161.0 L 203.0 159.5 L 203.7 157.7 L 203.5 156.0" fill="none" stroke="#18181B" stroke-width="6" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 184.0 156.0 L 186.0 162.4 L 190.3 167.2 L 196.0 169.7 L 202.0 169.6 L 207.1 167.1 L 210.6 162.8 L 211.9 157.7 L 211.0 152.8 L 208.2 148.9 L 204.3 146.6 L 200.0 146.2 L 196.2 147.6 L 193.5 150.4 L 192.3 153.7 L 192.6 157.1 L 194.2 159.7 L 196.6 161.3 L 199.2 161.7 L 201.5 161.0 L 203.0 159.5 L 203.7 157.7 L 203.5 156.0" fill="none" stroke="#166534" stroke-width="3.6" stroke-linecap="round" data-color-role="primary"/>
+    <path d="M 172.0 200.0 L 170.0 193.6 L 165.7 188.8 L 160.0 186.3 L 154.0 186.4 L 148.9 188.9 L 145.4 193.2 L 144.1 198.3 L 145.0 203.2 L 147.8 207.1 L 151.7 209.4 L 156.0 209.8 L 159.8 208.4 L 162.5 205.6 L 163.7 202.3 L 163.4 198.9 L 161.8 196.3 L 159.4 194.7 L 156.8 194.3 L 154.5 195.0 L 153.0 196.5 L 152.3 198.3 L 152.5 200.0" fill="none" stroke="#18181B" stroke-width="5.5" stroke-linecap="round" data-color-role="outline"/>
+    <path d="M 172.0 200.0 L 170.0 193.6 L 165.7 188.8 L 160.0 186.3 L 154.0 186.4 L 148.9 188.9 L 145.4 193.2 L 144.1 198.3 L 145.0 203.2 L 147.8 207.1 L 151.7 209.4 L 156.0 209.8 L 159.8 208.4 L 162.5 205.6 L 163.7 202.3 L 163.4 198.9 L 161.8 196.3 L 159.4 194.7 L 156.8 194.3 L 154.5 195.0 L 153.0 196.5 L 152.3 198.3 L 152.5 200.0" fill="none" stroke="#D99B1E" stroke-width="3.2" stroke-linecap="round" data-color-role="secondary"/>
+    <circle cx="200" cy="156" r="3.5" fill="#D99B1E" stroke="#18181B" stroke-width="1.2" data-color-role="secondary"/>
+    <circle cx="156" cy="200" r="3.5" fill="#B91C1C" stroke="#18181B" stroke-width="1.2" data-color-role="accent"/>
+    <circle cx="172" cy="172" r="5.5" fill="#B91C1C" stroke="#18181B" stroke-width="1.6" data-color-role="accent"/>
+
+    <!-- Central Brotherhood Diamond Knot -->
+    <polygon points="120,96 144,120 120,144 96,120" fill="#D99B1E" stroke="#18181B" stroke-width="2.4" data-color-role="secondary"/>
+    <polygon points="120,106 134,120 120,134 106,120" fill="#F8F6F0" stroke="#18181B" stroke-width="1.6" data-color-role="detail"/>
+    <circle cx="120" cy="120" r="4" fill="#B91C1C" data-color-role="accent"/>
+    <circle cx="46.5" cy="46.5" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="59.5" cy="59.5" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="72.5" cy="72.5" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="85.5" cy="85.5" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="154.5" cy="154.5" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="167.5" cy="167.5" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="180.5" cy="180.5" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="193.5" cy="193.5" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+  </g>
+</svg>

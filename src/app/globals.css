@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+:root {
+  --bv-bg: #FAFAFA;
+  --bv-surface: #F3F4F6;
+  --bv-card: #FFFFFF;
+  --bv-ink: #18181B;
+  --bv-muted: #52525B;
+  --bv-border: #E4E4E7;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bv-bg);
+  color: var(--bv-ink);
+}
+
+/* Fokus aksesibel kontras tinggi */
+:where(a:any-link, button, input, select, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid #18181B;
+  outline-offset: 2px;
+}
+
+/* Utilitas tersembunyi visual untuk pembaca layar & skip link */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Aturan scroll containment untuk <dialog> modal standar modern */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(24, 24, 27, 0.52);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Scope display hanya ketika terbuka */
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Pola latar titik halus untuk area kanvas studio */
+.studio-canvas-grid {
+  background-color: #F3F4F6;
+  background-image: radial-gradient(#D4D4D8 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Layar loading awal */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem;
+  text-align: center;
+  background: #fafafa;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+.loading-screen[data-ready="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+.loading-spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid #e4e4e7;
+  border-top-color: #18181b;
+  border-radius: 50%;
+  animation: loading-spin 0.9s linear infinite;
+}
+.loading-retry {
+  font-size: 0.8rem;
+  text-decoration: underline;
+  visibility: hidden;
+  animation: loading-show 0s 20s forwards;
+}
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loading-show {
+  to {
+    visibility: visible;
+  }
+}

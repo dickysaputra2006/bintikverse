@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 280" role="img" aria-label="Motif Senjata Pusaka Mandau Dayak">
+  <g id="sarung-kumpang-belakang" transform="rotate(-12 110 145)">
+    <path d="M 86 92 L 106 90 L 116 254 Q 108 264 98 256 Z" fill="#5C3A21" stroke="#18181B" stroke-width="2.5" data-color-role="accent"/>
+    <!-- Rattan Binding Bands -->
+    <rect x="86" y="108" width="22" height="8" rx="2" fill="#D99B1E" stroke="#18181B" stroke-width="1.6" data-color-role="secondary"/>
+    <rect x="90" y="156" width="21" height="8" rx="2" fill="#D99B1E" stroke="#18181B" stroke-width="1.6" data-color-role="secondary"/>
+    <rect x="94" y="206" width="19" height="8" rx="2" fill="#D99B1E" stroke="#18181B" stroke-width="1.6" data-color-role="secondary"/>
+    <!-- Red ceremonial cord tassel -->
+    <path d="M 86 112 C 62 122 58 148 64 170" fill="none" stroke="#B91C1C" stroke-width="3.5" stroke-linecap="round" data-color-role="accent"/>
+    <circle cx="64" cy="172" r="4" fill="#D99B1E" stroke="#18181B" stroke-width="1.4" data-color-role="secondary"/>
+  </g>
+  <g id="bilah-mandau-utama" transform="rotate(14 115 140)">
+    <!-- Asymmetric Single-Edged Forged Blade (tip down, spine right) -->
+    <path d="M 106 84 L 122 84 C 128 142 132 198 118 258 C 102 228 98 158 106 84 Z" fill="#18181B" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round" data-color-role="primary"/>
+    <path d="M 108 92 L 117 92 C 121 144 124 194 115 244 C 107 210 105 150 108 92 Z" fill="#F8F6F0" opacity="0.88" data-color-role="detail"/>
+    <!-- Iconic Brass Inlay Holes along blade -->
+    <circle cx="114" cy="118" r="3" fill="#D99B1E" stroke="#18181B" stroke-width="1" data-color-role="secondary"/>
+    <circle cx="115" cy="132" r="3" fill="#D99B1E" stroke="#18181B" stroke-width="1" data-color-role="secondary"/>
+    <circle cx="116" cy="146" r="3" fill="#D99B1E" stroke="#18181B" stroke-width="1" data-color-role="secondary"/>
+    <circle cx="116" cy="160" r="2.8" fill="#D99B1E" stroke="#18181B" stroke-width="1" data-color-role="secondary"/>
+    <circle cx="116" cy="174" r="2.5" fill="#D99B1E" stroke="#18181B" stroke-width="1" data-color-role="secondary"/>
+    <!-- Carved Collar (Bolster) -->
+    <rect x="98" y="72" width="32" height="14" rx="3" fill="#D99B1E" stroke="#18181B" stroke-width="2.2" data-color-role="secondary"/>
+  </g>
+  <g id="hulu-tanduk-berukir-atas" transform="rotate(14 115 140)">
+    <!-- Carved Antler Handle with Open-Jaw Mouth Notch & Hair Tuft (Hulu Mandau) -->
+    <path d="M 101 72 L 105 42 C 105 22 126 12 152 20 L 146 30 L 154 34 L 132 46 L 126 72 Z" fill="#B91C1C" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round" data-color-role="accent"/>
+    <path d="M 121.0 32.0 L 121.9 35.1 L 123.8 37.7 L 126.5 39.2 L 129.3 39.7 L 132.1 39.1 L 134.3 37.6 L 135.8 35.5 L 136.4 33.1 L 136.0 30.8 L 134.9 28.9 L 133.2 27.6 L 131.3 27.0 L 129.4 27.2 L 127.9 28.0 L 126.8 29.2 L 126.3 30.7 L 126.4 32.1 L 127.0 33.3 L 127.9 34.0 L 128.9 34.4 L 129.9 34.3 L 130.6 33.9" fill="none" stroke="#D99B1E" stroke-width="2.2" data-color-role="secondary"/>
+    <path d="M 150 22 Q 170 18 176 32 M 148 27 Q 166 28 170 40" fill="none" stroke="#18181B" stroke-width="2.8" stroke-linecap="round" data-color-role="outline"/>
+    <circle cx="113.2" cy="48.8" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="113.8" cy="54.2" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="114.2" cy="59.8" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="114.8" cy="65.2" r="1.8" fill="#F8F6F0" data-color-role="detail"/>
+  </g>
+</svg>

@@ -1,0 +1,322 @@
+{
+  "metadata": {
+    "judul": "Pola Pakaian, Zona Penempatan, Ukuran Standar Indonesia, dan Spesifikasi Cetak Biru Produksi BintikVerse",
+    "versi": "1.0.0",
+    "catatan_skala_kanvas": "Koordinat zona pada pakaian didasarkan pada proyeksi datar pakaian (fashion flat) ukuran standar L (toleransi jahit konveksi +/- 1,5 cm). Kalibrasi pxPerCm memetakan kanvas SVG 2D langsung ke sentimeter riil pada Cetak Biru Produksi.",
+    "regulasi_penggunaan_asn": "Peraturan Gubernur Kalimantan Tengah No. 2 Tahun 2025 menetapkan penggunaan Pakaian Dinas Harian (PDH) Batik Benang Bintik bagi ASN Provinsi Kalteng pada hari Kamis dan Jumat (serta Sabtu bagi instansi 6 hari kerja) dan peringatan hari besar kebudayaan/agama."
+  },
+  "pilihan_bahan_kain": [
+    {
+      "id": "katun_primisima",
+      "nama": "Katun Primisima",
+      "komposisi": "100% Serat Kapas Halus",
+      "karakteristik": "Adem, menyerap keringat, serat rapat, nyaman untuk pakaian dinas harian (PDH) maupun acara kasual formal.",
+      "teknik_pembatikan_cocok": ["Batik Cap", "Batik Tulis", "Kombinasi Tulis & Cap"],
+      "estimasi_penyusutan_persen": 2.0
+    },
+    {
+      "id": "semi_sutra",
+      "nama": "Semi-Sutra (Dobby / Viscose Halus)",
+      "komposisi": "Campuran Serat Sutra & Viscose/Poliester Halus",
+      "karakteristik": "Jatuh kain luwes (drape bagus), sedikit berkilau elegan, warna merah marun dan emas tampak hidup.",
+      "teknik_pembatikan_cocok": ["Batik Tulis", "Semi Tulis", "Print Malam Dingin"],
+      "estimasi_penyusutan_persen": 1.5
+    },
+    {
+      "id": "sutra_atbm",
+      "nama": "Sutra Alam / Sutra ATBM",
+      "komposisi": "100% Serat Sutra",
+      "karakteristik": "Tekstur mewah berkilau alami, ringan, bernilai prestisius tinggi untuk busana upacara adat dan tamu kehormatan.",
+      "teknik_pembatikan_cocok": ["Batik Tulis Murni (Canting)"],
+      "estimasi_penyusutan_persen": 3.0
+    },
+    {
+      "id": "toyobo_satin_silk",
+      "nama": "Toyobo / Satin Silk",
+      "komposisi": "Katun Jepang Toyobo atau Satin Halus",
+      "karakteristik": "Permukaan halus tidak mudah kusut; umum digunakan pula dalam produksi motif kontemporer Kalimantan Tengah seperti Batik Babukung dan Tambun Bungai.",
+      "teknik_pembatikan_cocok": ["Batik Cap", "Sublimasi / Printing Tekstil"],
+      "estimasi_penyusutan_persen": 1.0
+    }
+  ],
+  "ukuran_kain_utuh_standar": [
+    {
+      "id": "standar_utama_250x115",
+      "nama": "Standar Utama Baju / Kain Lilit Kalteng",
+      "panjang_cm": 250,
+      "lebar_cm": 115,
+      "luas_m2": 2.875,
+      "peruntukan": "Cukup untuk menjahit 1 kemeja lengan panjang hingga ukuran XXL, 1 blus wanita longgar, atau dipakai utuh sebagai kain lilit/bawahan upacara."
+    },
+    {
+      "id": "standar_kemeja_sedang_225x115",
+      "nama": "Standar Menengah (Referensi JOMB 2024)",
+      "panjang_cm": 225,
+      "lebar_cm": 115,
+      "luas_m2": 2.5875,
+      "peruntukan": "Cukup untuk 1 kemeja lengan pendek/panjang standar ukuran S hingga XL."
+    },
+    {
+      "id": "standar_ekonomis_200x100",
+      "nama": "Standar Hemat / Sarung Pendek (Referensi KAGANGA 2024)",
+      "panjang_cm": 200,
+      "lebar_cm": 100,
+      "luas_m2": 2.0,
+      "peruntukan": "Cocok untuk kemeja lengan pendek S–L, blus atasan ramping, atau selendang panjang."
+    }
+  ],
+  "templates": [
+    {
+      "id": "kemeja_lengan_panjang",
+      "nama": "Kemeja Lengan Panjang Pria / Formal",
+      "kategori": "pakaian_atasan",
+      "kebutuhan_kain_minimal": "250 cm x 115 cm (disarankan untuk semua ukuran S–XXL)",
+      "catatan_orientasi": "Pada tampak depan, sisi kiri pemakai (posisi saku dada kiri) berada di sisi kanan pengamat layar.",
+      "calibrasi_kanvas": {
+        "viewBox": "0 0 900 740",
+        "widthPx": 900,
+        "heightPx": 740,
+        "pxPerCm": 7.0,
+        "ukuran_referensi_kanvas": "L",
+        "toleransi_jahit_cm": 1.5
+      },
+      "tampilan": {
+        "tampak_depan": {
+          "svg_path": "/data/assets/templates/kemeja_panjang_depan.svg",
+          "clip_region_id": "clip-garment-body",
+          "placementZones": [
+            { "id": "bahu_kanan", "label": "Bahu Kanan (Pemakai)", "x": 286, "y": 106, "width": 102, "height": 50 },
+            { "id": "bahu_kiri", "label": "Bahu Kiri (Pemakai)", "x": 512, "y": 106, "width": 102, "height": 50 },
+            { "id": "dada_kanan", "label": "Dada Kanan", "x": 268, "y": 170, "width": 152, "height": 155 },
+            { "id": "dada_kiri", "label": "Dada Kiri (Area Saku)", "x": 480, "y": 170, "width": 152, "height": 155 },
+            { "id": "dada_tengah", "label": "Dada Tengah (Keseluruhan Dada)", "x": 282, "y": 162, "width": 336, "height": 185 },
+            { "id": "plaket_kancing", "label": "Plaket Kancing Tengah", "x": 424, "y": 135, "width": 52, "height": 455 },
+            { "id": "pinggang_tengah", "label": "Pinggang Tengah", "x": 264, "y": 350, "width": 372, "height": 110 },
+            { "id": "badan_bawah", "label": "Badan Bawah", "x": 262, "y": 462, "width": 376, "height": 96 },
+            { "id": "ujung_bawah", "label": "Kelim / Ujung Bawah", "x": 258, "y": 558, "width": 384, "height": 45 },
+            { "id": "lengan_kanan", "label": "Lengan Kanan (Pemakai)", "x": 146, "y": 215, "width": 112, "height": 225 },
+            { "id": "lengan_kiri", "label": "Lengan Kiri (Pemakai)", "x": 642, "y": 215, "width": 112, "height": 225 },
+            { "id": "ujung_lengan", "sisi": "kanan", "label": "Manset / Ujung Lengan Kanan", "x": 76, "y": 446, "width": 88, "height": 82 },
+            { "id": "ujung_lengan", "sisi": "kiri", "label": "Manset / Ujung Lengan Kiri", "x": 736, "y": 446, "width": 88, "height": 82 }
+          ]
+        },
+        "tampak_belakang": {
+          "svg_path": "/data/assets/templates/kemeja_panjang_belakang.svg",
+          "clip_region_id": "clip-garment-body",
+          "placementZones": [
+            { "id": "bahu_kiri", "label": "Bahu Kiri (Pemakai)", "x": 286, "y": 106, "width": 102, "height": 50 },
+            { "id": "bahu_kanan", "label": "Bahu Kanan (Pemakai)", "x": 512, "y": 106, "width": 102, "height": 50 },
+            { "id": "punggung_atas", "label": "Punggung Atas (Yoke)", "x": 274, "y": 122, "width": 352, "height": 92 },
+            { "id": "punggung_tengah", "label": "Punggung Tengah", "x": 268, "y": 216, "width": 364, "height": 180 },
+            { "id": "pinggang_tengah", "label": "Pinggang Belakang", "x": 264, "y": 396, "width": 372, "height": 78 },
+            { "id": "punggung_bawah", "label": "Punggung Bawah", "x": 262, "y": 474, "width": 376, "height": 84 },
+            { "id": "badan_bawah", "label": "Badan Bawah Belakang", "x": 262, "y": 474, "width": 376, "height": 84 },
+            { "id": "ujung_bawah", "label": "Kelim / Ujung Bawah Belakang", "x": 258, "y": 558, "width": 384, "height": 45 },
+            { "id": "lengan_kiri", "label": "Lengan Kiri (Pemakai)", "x": 146, "y": 215, "width": 112, "height": 225 },
+            { "id": "lengan_kanan", "label": "Lengan Kanan (Pemakai)", "x": 642, "y": 215, "width": 112, "height": 225 },
+            { "id": "ujung_lengan", "sisi": "kiri", "label": "Manset / Ujung Lengan Kiri", "x": 76, "y": 446, "width": 88, "height": 82 },
+            { "id": "ujung_lengan", "sisi": "kanan", "label": "Manset / Ujung Lengan Kanan", "x": 736, "y": 446, "width": 88, "height": 82 }
+          ]
+        }
+      },
+      "sizeCharts": [
+        { "size": "S", "lebar_dada_cm": 49, "lingkar_dada_cm": 98, "panjang_baju_cm": 69, "lebar_bahu_cm": 44, "panjang_lengan_cm": 57 },
+        { "size": "M", "lebar_dada_cm": 52, "lingkar_dada_cm": 104, "panjang_baju_cm": 71, "lebar_bahu_cm": 46, "panjang_lengan_cm": 59 },
+        { "size": "L", "lebar_dada_cm": 55, "lingkar_dada_cm": 110, "panjang_baju_cm": 73, "lebar_bahu_cm": 48, "panjang_lengan_cm": 60 },
+        { "size": "XL", "lebar_dada_cm": 58, "lingkar_dada_cm": 116, "panjang_baju_cm": 75, "lebar_bahu_cm": 50, "panjang_lengan_cm": 62 },
+        { "size": "XXL", "lebar_dada_cm": 61, "lingkar_dada_cm": 122, "panjang_baju_cm": 78, "lebar_bahu_cm": 52, "panjang_lengan_cm": 64 }
+      ]
+    },
+    {
+      "id": "kemeja_lengan_pendek",
+      "nama": "Kemeja Lengan Pendek Pria / PDH Harian",
+      "kategori": "pakaian_atasan",
+      "kebutuhan_kain_minimal": "225 cm x 115 cm (S–XL) atau 250 cm x 115 cm (XXL / motif bersambung)",
+      "catatan_orientasi": "Potongan kemeja dinas harian (PDH) atau kasual resmi Kalimantan Tengah.",
+      "calibrasi_kanvas": {
+        "viewBox": "0 0 900 740",
+        "widthPx": 900,
+        "heightPx": 740,
+        "pxPerCm": 7.0,
+        "ukuran_referensi_kanvas": "L",
+        "toleransi_jahit_cm": 1.5
+      },
+      "tampilan": {
+        "tampak_depan": {
+          "svg_path": "/data/assets/templates/kemeja_pendek_depan.svg",
+          "clip_region_id": "clip-garment-body",
+          "placementZones": [
+            { "id": "bahu_kanan", "label": "Bahu Kanan (Pemakai)", "x": 286, "y": 106, "width": 102, "height": 50 },
+            { "id": "bahu_kiri", "label": "Bahu Kiri (Pemakai)", "x": 512, "y": 106, "width": 102, "height": 50 },
+            { "id": "dada_kanan", "label": "Dada Kanan", "x": 268, "y": 170, "width": 152, "height": 155 },
+            { "id": "dada_kiri", "label": "Dada Kiri (Area Saku)", "x": 480, "y": 170, "width": 152, "height": 155 },
+            { "id": "dada_tengah", "label": "Dada Tengah (Keseluruhan Dada)", "x": 282, "y": 162, "width": 336, "height": 185 },
+            { "id": "plaket_kancing", "label": "Plaket Kancing Tengah", "x": 424, "y": 135, "width": 52, "height": 455 },
+            { "id": "pinggang_tengah", "label": "Pinggang Tengah", "x": 264, "y": 350, "width": 372, "height": 110 },
+            { "id": "badan_bawah", "label": "Badan Bawah", "x": 262, "y": 462, "width": 376, "height": 96 },
+            { "id": "ujung_bawah", "label": "Kelim / Ujung Bawah", "x": 258, "y": 558, "width": 384, "height": 45 },
+            { "id": "lengan_kanan", "label": "Lengan Pendek Kanan", "x": 196, "y": 165, "width": 84, "height": 115 },
+            { "id": "lengan_kiri", "label": "Lengan Pendek Kiri", "x": 620, "y": 165, "width": 84, "height": 115 },
+            { "id": "ujung_lengan", "sisi": "kanan", "label": "Lis Ujung Lengan Pendek Kanan", "x": 168, "y": 274, "width": 84, "height": 62 },
+            { "id": "ujung_lengan", "sisi": "kiri", "label": "Lis Ujung Lengan Pendek Kiri", "x": 648, "y": 274, "width": 84, "height": 62 }
+          ]
+        },
+        "tampak_belakang": {
+          "svg_path": "/data/assets/templates/kemeja_pendek_belakang.svg",
+          "clip_region_id": "clip-garment-body",
+          "placementZones": [
+            { "id": "bahu_kiri", "label": "Bahu Kiri (Pemakai)", "x": 286, "y": 106, "width": 102, "height": 50 },
+            { "id": "bahu_kanan", "label": "Bahu Kanan (Pemakai)", "x": 512, "y": 106, "width": 102, "height": 50 },
+            { "id": "punggung_atas", "label": "Punggung Atas (Yoke)", "x": 274, "y": 122, "width": 352, "height": 92 },
+            { "id": "punggung_tengah", "label": "Punggung Tengah", "x": 268, "y": 216, "width": 364, "height": 180 },
+            { "id": "pinggang_tengah", "label": "Pinggang Belakang", "x": 264, "y": 396, "width": 372, "height": 78 },
+            { "id": "punggung_bawah", "label": "Punggung Bawah", "x": 262, "y": 474, "width": 376, "height": 84 },
+            { "id": "badan_bawah", "label": "Badan Bawah Belakang", "x": 262, "y": 474, "width": 376, "height": 84 },
+            { "id": "ujung_bawah", "label": "Kelim / Ujung Bawah Belakang", "x": 258, "y": 558, "width": 384, "height": 45 },
+            { "id": "lengan_kiri", "label": "Lengan Pendek Kiri", "x": 196, "y": 165, "width": 84, "height": 115 },
+            { "id": "lengan_kanan", "label": "Lengan Pendek Kanan", "x": 620, "y": 165, "width": 84, "height": 115 },
+            { "id": "ujung_lengan", "sisi": "kiri", "label": "Lis Ujung Lengan Pendek Kiri", "x": 168, "y": 274, "width": 84, "height": 62 },
+            { "id": "ujung_lengan", "sisi": "kanan", "label": "Lis Ujung Lengan Pendek Kanan", "x": 648, "y": 274, "width": 84, "height": 62 }
+          ]
+        }
+      },
+      "sizeCharts": [
+        { "size": "S", "lebar_dada_cm": 49, "lingkar_dada_cm": 98, "panjang_baju_cm": 69, "lebar_bahu_cm": 44, "panjang_lengan_cm": 23 },
+        { "size": "M", "lebar_dada_cm": 52, "lingkar_dada_cm": 104, "panjang_baju_cm": 71, "lebar_bahu_cm": 46, "panjang_lengan_cm": 24 },
+        { "size": "L", "lebar_dada_cm": 55, "lingkar_dada_cm": 110, "panjang_baju_cm": 73, "lebar_bahu_cm": 48, "panjang_lengan_cm": 25 },
+        { "size": "XL", "lebar_dada_cm": 58, "lingkar_dada_cm": 116, "panjang_baju_cm": 75, "lebar_bahu_cm": 50, "panjang_lengan_cm": 26 },
+        { "size": "XXL", "lebar_dada_cm": 61, "lingkar_dada_cm": 122, "panjang_baju_cm": 78, "lebar_bahu_cm": 52, "panjang_lengan_cm": 28 }
+      ]
+    },
+    {
+      "id": "blus_wanita",
+      "nama": "Blus / Tunik Lengan Panjang Wanita",
+      "kategori": "pakaian_atasan",
+      "kebutuhan_kain_minimal": "225 cm x 115 cm (blus standar) atau 250 cm x 115 cm (tunik/panjang pinggul)",
+      "catatan_orientasi": "Siluet pinggang berlekuk halus (waisted fit) dengan kerah Shanghai/mandarin rapi dan plaket kancing depan.",
+      "calibrasi_kanvas": {
+        "viewBox": "0 0 900 740",
+        "widthPx": 900,
+        "heightPx": 740,
+        "pxPerCm": 7.0,
+        "ukuran_referensi_kanvas": "L",
+        "toleransi_jahit_cm": 1.5
+      },
+      "tampilan": {
+        "tampak_depan": {
+          "svg_path": "/data/assets/templates/blus_wanita_depan.svg",
+          "clip_region_id": "clip-garment-body",
+          "placementZones": [
+            { "id": "bahu_kanan", "label": "Bahu Kanan (Pemakai)", "x": 304, "y": 110, "width": 94, "height": 50 },
+            { "id": "bahu_kiri", "label": "Bahu Kiri (Pemakai)", "x": 502, "y": 110, "width": 94, "height": 50 },
+            { "id": "dada_kanan", "label": "Dada Kanan", "x": 286, "y": 172, "width": 140, "height": 145 },
+            { "id": "dada_kiri", "label": "Dada Kiri", "x": 474, "y": 172, "width": 140, "height": 145 },
+            { "id": "dada_tengah", "label": "Dada Tengah Blus", "x": 292, "y": 165, "width": 316, "height": 172 },
+            { "id": "plaket_kancing", "label": "Jalur Plaket Kancing Depan", "x": 426, "y": 135, "width": 48, "height": 425 },
+            { "id": "pinggang_tengah", "label": "Pinggang Ramping Blus", "x": 300, "y": 338, "width": 300, "height": 102 },
+            { "id": "badan_bawah", "label": "Bidang Pinggul / Badan Bawah", "x": 278, "y": 442, "width": 344, "height": 92 },
+            { "id": "ujung_bawah", "label": "Kelim / Ujung Bawah Blus", "x": 270, "y": 534, "width": 360, "height": 42 },
+            { "id": "lengan_kanan", "label": "Lengan Kanan Blus", "x": 168, "y": 212, "width": 108, "height": 215 },
+            { "id": "lengan_kiri", "label": "Lengan Kiri Blus", "x": 624, "y": 212, "width": 108, "height": 215 },
+            { "id": "ujung_lengan", "sisi": "kanan", "label": "Manset / Ujung Lengan Kanan Blus", "x": 112, "y": 428, "width": 84, "height": 76 },
+            { "id": "ujung_lengan", "sisi": "kiri", "label": "Manset / Ujung Lengan Kiri Blus", "x": 704, "y": 428, "width": 84, "height": 76 }
+          ]
+        },
+        "tampak_belakang": {
+          "svg_path": "/data/assets/templates/blus_wanita_belakang.svg",
+          "clip_region_id": "clip-garment-body",
+          "placementZones": [
+            { "id": "bahu_kiri", "label": "Bahu Kiri (Pemakai)", "x": 304, "y": 110, "width": 94, "height": 50 },
+            { "id": "bahu_kanan", "label": "Bahu Kanan (Pemakai)", "x": 502, "y": 110, "width": 94, "height": 50 },
+            { "id": "punggung_atas", "label": "Punggung Atas Blus", "x": 294, "y": 130, "width": 312, "height": 88 },
+            { "id": "punggung_tengah", "label": "Punggung Tengah Blus", "x": 288, "y": 218, "width": 324, "height": 142 },
+            { "id": "pinggang_tengah", "label": "Pinggang Belakang Blus", "x": 300, "y": 360, "width": 300, "height": 82 },
+            { "id": "punggung_bawah", "label": "Punggung Bawah Blus", "x": 278, "y": 442, "width": 344, "height": 92 },
+            { "id": "badan_bawah", "label": "Badan Bawah Belakang", "x": 278, "y": 442, "width": 344, "height": 92 },
+            { "id": "ujung_bawah", "label": "Kelim / Ujung Bawah Belakang", "x": 270, "y": 534, "width": 360, "height": 42 },
+            { "id": "lengan_kiri", "label": "Lengan Kiri Blus", "x": 168, "y": 212, "width": 108, "height": 215 },
+            { "id": "lengan_kanan", "label": "Lengan Kanan Blus", "x": 624, "y": 212, "width": 108, "height": 215 },
+            { "id": "ujung_lengan", "sisi": "kiri", "label": "Manset / Ujung Lengan Kiri Blus", "x": 112, "y": 428, "width": 84, "height": 76 },
+            { "id": "ujung_lengan", "sisi": "kanan", "label": "Manset / Ujung Lengan Kanan Blus", "x": 704, "y": 428, "width": 84, "height": 76 }
+          ]
+        }
+      },
+      "sizeCharts": [
+        { "size": "S", "lebar_dada_cm": 45, "lingkar_dada_cm": 90, "panjang_baju_cm": 62, "lebar_bahu_cm": 39, "panjang_lengan_cm": 54 },
+        { "size": "M", "lebar_dada_cm": 47, "lingkar_dada_cm": 94, "panjang_baju_cm": 64, "lebar_bahu_cm": 41, "panjang_lengan_cm": 55 },
+        { "size": "L", "lebar_dada_cm": 49, "lingkar_dada_cm": 98, "panjang_baju_cm": 67, "lebar_bahu_cm": 43, "panjang_lengan_cm": 57 },
+        { "size": "XL", "lebar_dada_cm": 51, "lingkar_dada_cm": 102, "panjang_baju_cm": 71, "lebar_bahu_cm": 45, "panjang_lengan_cm": 58 },
+        { "size": "XXL", "lebar_dada_cm": 53, "lingkar_dada_cm": 106, "panjang_baju_cm": 74, "lebar_bahu_cm": 47, "panjang_lengan_cm": 60 }
+      ]
+    },
+    {
+      "id": "lembaran_kain_utuh",
+      "nama": "Lembaran Kain Utuh (2,5 Meter x 1,15 Meter)",
+      "kategori": "lembaran_kain",
+      "kebutuhan_kain_minimal": "250 cm x 115 cm (standar bahan Benang Bintik penuh)",
+      "catatan_orientasi": "Tampak depan menampilkan bentangan penuh sisi muka kain bermotif 250 x 115 cm. Tampak belakang menampilkan peta tata letak pola potong penjahit dan batas arah jatuh motif.",
+      "calibrasi_kanvas": {
+        "viewBox": "0 0 1060 540",
+        "widthPx": 1060,
+        "heightPx": 540,
+        "pxPerCm": 4.0,
+        "dimensi_kain_cm": {
+          "panjang_cm": 250,
+          "lebar_cm": 115
+        },
+        "toleransi_penyusutan_persen": 2.0
+      },
+      "tampilan": {
+        "tampak_depan": {
+          "svg_path": "/data/assets/templates/kain_utuh_depan.svg",
+          "clip_region_id": "clip-cloth-sheet",
+          "placementZones": [
+            { "id": "tepi_atas_kain", "label": "Tepi Atas Kain (Serat/List Atas)", "x": 90, "y": 36, "width": 880, "height": 42 },
+            { "id": "bidang_atas_kain", "label": "Bidang Atas Kain (Sepertiga Atas)", "x": 90, "y": 80, "width": 880, "height": 110 },
+            { "id": "bidang_tengah_kain", "label": "Bidang Tengah Kain (Badan Utama)", "x": 90, "y": 192, "width": 880, "height": 152 },
+            { "id": "sumbu_sentral_kain", "label": "Sumbu Sentral Kain Utuh", "x": 380, "y": 78, "width": 300, "height": 340 },
+            { "id": "bidang_bawah_kain", "label": "Bidang Bawah Kain (Di Atas Tumpal)", "x": 90, "y": 346, "width": 880, "height": 98 },
+            { "id": "tepi_bawah_kain", "label": "Tepi Bawah Kain (Area Tumpal / Terinjak)", "x": 90, "y": 446, "width": 880, "height": 48 },
+            { "id": "pinggiran_kiri_kanan", "sisi": "kiri", "label": "Kepala Kain Sisi Kiri", "x": 30, "y": 34, "width": 60, "height": 460 },
+            { "id": "pinggiran_kiri_kanan", "sisi": "kanan", "label": "Kepala Kain Sisi Kanan", "x": 970, "y": 34, "width": 60, "height": 460 }
+          ]
+        },
+        "tampak_belakang": {
+          "svg_path": "/data/assets/templates/kain_utuh_belakang.svg",
+          "clip_region_id": "clip-cloth-sheet",
+          "placementZones": [
+            { "id": "tepi_atas_kain", "label": "Tepi Atas (Peta Potong Kemeja/Blus)", "x": 90, "y": 36, "width": 880, "height": 42 },
+            { "id": "bidang_atas_kain", "label": "Area Potongan Kerah, Yoke & Dada Atas", "x": 90, "y": 80, "width": 880, "height": 110 },
+            { "id": "bidang_tengah_kain", "label": "Area Potongan Badan Depan & Belakang", "x": 90, "y": 192, "width": 880, "height": 152 },
+            { "id": "sumbu_sentral_kain", "label": "Garis As Tengah Simetri Pemotongan", "x": 380, "y": 78, "width": 300, "height": 340 },
+            { "id": "bidang_bawah_kain", "label": "Area Potongan Lengan & Bagian Bawah", "x": 90, "y": 346, "width": 880, "height": 98 },
+            { "id": "tepi_bawah_kain", "label": "Batas Kelim / Tumpal Kain Terbawah", "x": 90, "y": 446, "width": 880, "height": 48 },
+            { "id": "pinggiran_kiri_kanan", "sisi": "kiri", "label": "Kepala Kain & Kampuh Kiri", "x": 30, "y": 34, "width": 60, "height": 460 },
+            { "id": "pinggiran_kiri_kanan", "sisi": "kanan", "label": "Kepala Kain & Kampuh Kanan", "x": 970, "y": 34, "width": 60, "height": 460 }
+          ]
+        }
+      },
+      "sizeCharts": [
+        { "size": "Standar Utama", "lebar_cm": 115, "panjang_cm": 250, "peruntukan": "1 Busana Panjang / Kain Lilit Utuh" },
+        { "size": "Standar Menengah", "lebar_cm": 115, "panjang_cm": 225, "peruntukan": "1 Kemeja Standar (S–XL)" },
+        { "size": "Standar Ekonomis", "lebar_cm": 100, "panjang_cm": 200, "peruntukan": "Atasan Pendek / Selendang Panjang" }
+      ]
+    }
+  ],
+  "spesifikasi_cetak_biru_produksi": {
+    "nama_dokumen": "Cetak Biru Produksi Desain Benang Bintik (Production Blueprint)",
+    "label_tombol_ui": "Unduh Cetak Biru Produksi",
+    "alur_pembayaran_simulasi": {
+      "metode": "QRIS (Midtrans)",
+      "harga_rupiah_default": 25000,
+      "teks_watermark_pratinjau": "PRATINJAU BINTIKVERSE — BELUM BERLISENSI PRODUKSI"
+    },
+    "komponen_wajib_ekspor": [
+      "Mockup resolusi tinggi tampak depan dan tampak belakang tanpa watermark",
+      "Daftar kode warna HEX, RGB, dan CMYK (termasuk penamaan warna tradisional Lime Ba)",
+      "Tabel ukuran motif dan koordinat penempatan terkonversi ke satuan sentimeter (cm) riil menggunakan pxPerCm",
+      "Jenis bahan kain & kebutuhan panjang kain (mis. 250 cm x 115 cm) beserta rekomendasi ukuran (S–XXL)",
+      "Kartu Ringkasan Filosofi Budaya, Asal Sub-Suku, dan Status Kepatuhan Aturan Pakem"
+    ]
+  }
+}

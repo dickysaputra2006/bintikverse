@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 740" role="img" aria-label="Pola Kemeja Lengan Pendek (Tampak Belakang)">
+  <defs>
+    <clipPath id="clip-garment-body">
+      <path d="M 388 92 Q 450 112 512 92 L 618 138 L 732 298 L 664 336 L 642 288 L 642 595 Q 450 612 258 595 L 258 288 L 236 336 L 168 298 L 282 138 Z"/>
+    </clipPath>
+  </defs>
+  <g id="fabric-base" data-color-role="fabric-base">
+    <path d="M 388 92 Q 450 112 512 92 L 618 138 L 732 298 L 664 336 L 642 288 L 642 595 Q 450 612 258 595 L 258 288 L 236 336 L 168 298 L 282 138 Z" fill="#F5F2EB" stroke="#27272A" stroke-width="2.4" stroke-linejoin="round" data-color-role="fabric-base"/>
+  </g>
+  <g id="garment-details" pointer-events="none">
+    <path d="M 388 92 Q 450 64 512 92 L 502 108 Q 450 120 398 108 Z" fill="#F5F2EB" stroke="#27272A" stroke-width="2" data-color-role="fabric-base"/>
+    <path d="M 278 164 L 622 164" fill="none" stroke="#27272A" stroke-width="1.6"/>
+    <path d="M 278 158 L 622 158" fill="none" stroke="#71717A" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="436" y1="164" x2="436" y2="215" stroke="#71717A" stroke-width="1.2"/>
+    <line x1="464" y1="164" x2="464" y2="215" stroke="#71717A" stroke-width="1.2"/>
+    <path d="M 282 138 Q 272 215 258 288" fill="none" stroke="#27272A" stroke-width="1.8"/>
+    <path d="M 618 138 Q 628 215 642 288" fill="none" stroke="#27272A" stroke-width="1.8"/>
+    <path d="M 176 286 L 244 323" fill="none" stroke="#71717A" stroke-width="1" stroke-dasharray="4 3"/>
+    <path d="M 724 286 L 656 323" fill="none" stroke="#71717A" stroke-width="1" stroke-dasharray="4 3"/>
+    <path d="M 258 584 Q 450 601 642 584" fill="none" stroke="#71717A" stroke-width="1" stroke-dasharray="4 3"/>
+  </g>
+</svg>

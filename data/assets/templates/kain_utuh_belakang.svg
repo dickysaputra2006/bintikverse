@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 540" role="img" aria-label="Lembaran Kain Utuh 250x115 cm (Peta Potong Penjahit)">
+  <defs>
+    <clipPath id="clip-cloth-sheet">
+      <path d="M 30 34 L 1030 34 L 1030 494 L 30 494 Z"/>
+    </clipPath>
+  </defs>
+  <g id="fabric-base" data-color-role="fabric-base">
+    <rect x="30" y="34" width="1000" height="460" fill="#F5F2EB" stroke="#27272A" stroke-width="2.4" data-color-role="fabric-base"/>
+  </g>
+  <g id="garment-details" pointer-events="none">
+    <!-- Seam Allowance Margin -->
+    <rect x="46" y="48" width="968" height="432" fill="none" stroke="#A1A1AA" stroke-width="1.2" stroke-dasharray="6 4"/>
+    <!-- Back Panel Pattern -->
+    <path d="M 80 78 L 285 78 L 300 135 Q 275 180 285 210 L 285 435 L 80 435 L 80 210 Q 90 180 65 135 Z" fill="none" stroke="#27272A" stroke-width="1.4" stroke-dasharray="7 4"/>
+    <!-- Front Left & Right Panels -->
+    <rect x="330" y="78" width="128" height="357" rx="4" fill="none" stroke="#27272A" stroke-width="1.4" stroke-dasharray="7 4"/>
+    <rect x="480" y="78" width="128" height="357" rx="4" fill="none" stroke="#27272A" stroke-width="1.4" stroke-dasharray="7 4"/>
+    <!-- Left & Right Sleeve Patterns -->
+    <path d="M 640 85 L 805 85 L 785 385 L 660 385 Z" fill="none" stroke="#27272A" stroke-width="1.4" stroke-dasharray="7 4"/>
+    <path d="M 825 85 L 990 85 L 970 385 L 845 385 Z" fill="none" stroke="#27272A" stroke-width="1.4" stroke-dasharray="7 4"/>
+    <!-- Collar, Yoke & Cuff Strips -->
+    <rect x="640" y="405" width="350" height="52" rx="4" fill="none" stroke="#27272A" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <!-- Scale Ticks (100 px = 25 cm width, 92 px = 23 cm height) -->
+    <line x1="30" y1="508" x2="1030" y2="508" stroke="#A1A1AA" stroke-width="1"/>
+    <line x1="16" y1="34" x2="16" y2="494" stroke="#A1A1AA" stroke-width="1"/>
+    <line x1="30" y1="494" x2="30" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="130" y1="494" x2="130" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="230" y1="494" x2="230" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="330" y1="494" x2="330" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="430" y1="494" x2="430" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="530" y1="494" x2="530" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="630" y1="494" x2="630" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="730" y1="494" x2="730" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="830" y1="494" x2="830" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="930" y1="494" x2="930" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="1030" y1="494" x2="1030" y2="508" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="16" y1="34" x2="30" y2="34" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="16" y1="126" x2="30" y2="126" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="16" y1="218" x2="30" y2="218" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="16" y1="310" x2="30" y2="310" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="16" y1="402" x2="30" y2="402" stroke="#27272A" stroke-width="1.5"/>
+    <line x1="16" y1="494" x2="30" y2="494" stroke="#27272A" stroke-width="1.5"/>
+  </g>
+</svg>

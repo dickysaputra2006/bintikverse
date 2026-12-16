@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Motif Naga / Jata Balawang Bulau Dayak">
+  <g id="arus-sungai-kalimantan">
+    <path d="M 18 148 Q 70 136 122 148 Q 174 160 226 148 Q 270 138 302 148" fill="none" stroke="#D99B1E" stroke-width="2.5" stroke-linecap="round" data-color-role="secondary"/>
+    <path d="M 28 160 Q 90 150 155 160 Q 220 170 292 158" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round" data-color-role="outline"/>
+  </g>
+  <g id="tubuh-dan-ekor-jata">
+    <!-- Serpentine Body -->
+    <path d="M 88 94 C 118 134 148 134 176 92 C 204 50 236 52 262 94 C 276 116 292 104 302 82 C 284 78 272 86 258 68 C 232 34 190 34 160 76 C 138 108 118 108 98 76 Z" fill="#1E3A5F" stroke="#18181B" stroke-width="2.8" stroke-linejoin="round" data-color-role="primary"/>
+    <!-- Dorsal Fin Spines -->
+    <polygon points="184,50 194,28 206,44" fill="#B91C1C" stroke="#18181B" stroke-width="1.8" data-color-role="accent"/>
+    <polygon points="208,42 222,22 232,44" fill="#D99B1E" stroke="#18181B" stroke-width="1.8" data-color-role="secondary"/>
+    <polygon points="130,118 140,136 150,118" fill="#D99B1E" stroke="#18181B" stroke-width="1.6" data-color-role="secondary"/>
+    <!-- Forked Kalalawit Tail -->
+    <path d="M 306.0 70.0 L 304.7 65.5 L 301.8 62.0 L 297.9 60.0 L 293.7 59.7 L 289.9 61.0 L 287.0 63.6 L 285.5 67.0 L 285.4 70.5 L 286.7 73.6 L 288.9 75.9 L 291.7 77.0 L 294.6 76.9 L 297.0 75.7 L 298.7 73.8 L 299.4 71.6 L 299.2 69.4 L 298.2 67.7 L 296.7 66.6 L 295.0 66.2 L 293.5 66.5 L 292.4 67.4 L 291.9 68.4" fill="none" stroke="#D99B1E" stroke-width="3" stroke-linecap="round" data-color-role="secondary"/>
+    <path d="M 302.0 108.0 L 301.0 111.5 L 298.8 114.3 L 295.9 116.0 L 292.7 116.6 L 289.7 115.9 L 287.2 114.2 L 285.6 111.9 L 284.9 109.2 L 285.3 106.6 L 286.6 104.5 L 288.4 103.1 L 290.5 102.4 L 292.6 102.6 L 294.4 103.5 L 295.5 104.9 L 296.1 106.5 L 296.0 108.1 L 295.3 109.4 L 294.3 110.3 L 293.2 110.6 L 292.1 110.6 L 291.3 110.1" fill="none" stroke="#166534" stroke-width="2.8" stroke-linecap="round" data-color-role="accent"/>
+    <!-- Bintik Scale Dots along body -->
+    <circle cx="122" cy="108" r="2.5" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="144" cy="112" r="2.5" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="164" cy="96" r="2.5" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="182" cy="74" r="2.5" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="206" cy="58" r="2.5" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="232" cy="64" r="2.5" fill="#F8F6F0" data-color-role="detail"/>
+    <circle cx="252" cy="84" r="2.5" fill="#F8F6F0" data-color-role="detail"/>
+  </g>
+  <g id="kepala-jata-balawang-bulau">
+    <!-- Sacred Pearl Orb -->
+    <circle cx="28" cy="84" r="10" fill="#D99B1E" stroke="#18181B" stroke-width="2" data-color-role="secondary"/>
+    <circle cx="26" cy="81" r="3" fill="#F8F6F0" data-color-role="detail"/>
+    <!-- Upright Dragon Head -->
+    <path d="M 98 62 L 66 56 L 40 66 L 54 78 L 42 94 L 74 96 L 96 86 Z" fill="#1E3A5F" stroke="#18181B" stroke-width="2.6" stroke-linejoin="round" data-color-role="primary"/>
+    <!-- Crown Horns -->
+    <path d="M 78 58 Q 88 26 112 22 Q 98 38 92 58" fill="#D99B1E" stroke="#18181B" stroke-width="2.2" data-color-role="secondary"/>
+    <!-- Red Flame Tongue -->
+    <path d="M 52 80 L 34 84 L 50 86" fill="#B91C1C" stroke="#18181B" stroke-width="1.4" data-color-role="accent"/>
+    <!-- Glowing Eye -->
+    <circle cx="72" cy="68" r="5.5" fill="#F8F6F0" stroke="#18181B" stroke-width="1.6" data-color-role="detail"/>
+    <circle cx="71" cy="68" r="2.4" fill="#B91C1C" data-color-role="accent"/>
+  </g>
+</svg>

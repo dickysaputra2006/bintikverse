@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" role="img" aria-label="Motif Topeng Luha Babukung Dayak Tomun">
+  <g id="mahkota-tanduk-tingang-babukung">
+    <!-- Sweeping Ancestral Horns / Wings (Elemen Tingang Lamandau) -->
+    <path d="M 102 68 C 72 48 44 26 26 22 C 34 52 54 78 90 92 Z" fill="#D99B1E" stroke="#18181B" stroke-width="2.5" data-color-role="secondary"/>
+    <path d="M 138 68 C 168 48 196 26 214 22 C 206 52 186 78 150 92 Z" fill="#D99B1E" stroke="#18181B" stroke-width="2.5" data-color-role="secondary"/>
+    <path d="M 108 66 L 120 18 L 132 66 Z" fill="#B91C1C" stroke="#18181B" stroke-width="2.4" data-color-role="primary"/>
+    <circle cx="120" cy="48" r="5" fill="#F8F6F0" stroke="#18181B" stroke-width="1.5" data-color-role="accent"/>
+  </g>
+  <g id="aksen-penjaga-sisi">
+    <path d="M 22.0 146.0 L 23.6 151.3 L 26.9 155.3 L 31.5 157.7 L 36.3 158.0 L 40.8 156.5 L 44.1 153.5 L 45.9 149.5 L 46.0 145.4 L 44.6 141.8 L 41.9 139.2 L 38.6 137.9 L 35.3 138.0 L 32.5 139.3 L 30.5 141.5 L 29.7 144.2 L 30.0 146.7 L 31.2 148.7 L 32.9 150.0 L 34.8 150.4 L 36.6 150.0 L 37.8 149.1 L 38.5 147.8" fill="none" stroke="#D99B1E" stroke-width="3.2" data-color-role="secondary"/>
+    <path d="M 218.0 146.0 L 216.4 151.3 L 213.1 155.3 L 208.5 157.7 L 203.7 158.0 L 199.2 156.5 L 195.9 153.5 L 194.1 149.5 L 194.0 145.4 L 195.4 141.8 L 198.1 139.2 L 201.4 137.9 L 204.7 138.0 L 207.5 139.3 L 209.5 141.5 L 210.3 144.2 L 210.0 146.7 L 208.8 148.7 L 207.1 150.0 L 205.2 150.4 L 203.4 150.0 L 202.2 149.1 L 201.5 147.8" fill="none" stroke="#D99B1E" stroke-width="3.2" data-color-role="secondary"/>
+  </g>
+  <g id="wajah-topeng-luha">
+    <!-- Carved Mask Shield Outline -->
+    <path d="M 64 78 Q 120 58 176 78 L 184 148 C 180 206 148 238 120 244 C 92 238 60 206 56 148 Z" fill="#B91C1C" stroke="#18181B" stroke-width="3" stroke-linejoin="round" data-color-role="primary"/>
+    <!-- Decorative White & Black Tribal Cheek Bands -->
+    <path d="M 64 92 L 106 116 L 60 132 Z" fill="#F8F6F0" stroke="#18181B" stroke-width="1.8" data-color-role="accent"/>
+    <path d="M 176 92 L 134 116 L 180 132 Z" fill="#F8F6F0" stroke="#18181B" stroke-width="1.8" data-color-role="accent"/>
+    <!-- Expressive Wide Mask Eyes -->
+    <circle cx="92" cy="128" r="18" fill="#F8F6F0" stroke="#18181B" stroke-width="2.6" data-color-role="accent"/>
+    <circle cx="148" cy="128" r="18" fill="#F8F6F0" stroke="#18181B" stroke-width="2.6" data-color-role="accent"/>
+    <circle cx="92" cy="128" r="8" fill="#18181B" data-color-role="outline"/>
+    <circle cx="148" cy="128" r="8" fill="#18181B" data-color-role="outline"/>
+    <circle cx="90" cy="125" r="2.6" fill="#D99B1E" data-color-role="secondary"/>
+    <circle cx="146" cy="125" r="2.6" fill="#D99B1E" data-color-role="secondary"/>
+    <!-- Sculpted Nose Bridge -->
+    <polygon points="120,86 130,152 120,164 110,152" fill="#D99B1E" stroke="#18181B" stroke-width="2.2" data-color-role="secondary"/>
+    <!-- Dignified Mouth & Guard Fangs -->
+    <path d="M 80 184 Q 120 170 160 184 L 152 212 Q 120 222 88 212 Z" fill="#18181B" stroke="#F8F6F0" stroke-width="2" data-color-role="outline"/>
+    <polygon points="90,186 98,208 104,184" fill="#F8F6F0" data-color-role="accent"/>
+    <polygon points="150,186 142,208 136,184" fill="#F8F6F0" data-color-role="accent"/>
+    <polygon points="114,210 120,188 126,210" fill="#D99B1E" data-color-role="secondary"/>
+    <circle cx="85.7" cy="80.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="97.1" cy="80.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="108.6" cy="80.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="120.0" cy="80.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="131.4" cy="80.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="142.9" cy="80.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+    <circle cx="154.3" cy="80.0" r="2" fill="#F8F6F0" data-color-role="accent"/>
+  </g>
+</svg>
