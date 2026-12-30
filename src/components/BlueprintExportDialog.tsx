@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import type {
   BatikFillLayersConfig,
-  CanvasObjectItem,
   FabricBaseColor,
   FabricMaterialOption,
   GarmentTemplate,
@@ -25,15 +24,9 @@ import { usePayment } from "@/lib/usePayment";
 import {
   exportBlueprintPdf,
   exportCombinedPng,
+  type ProductionImages,
 } from "@/lib/blueprintExporter";
-
-export interface BlueprintDialogSnapshots {
-  frontWatermarked: string;
-  backWatermarked: string;
-  frontClean: string;
-  backClean: string;
-  items: CanvasObjectItem[];
-}
+import { renderPreview, renderProduction, type RenderableDesign } from "@/lib/designRenderer";
 
 interface BlueprintExportDialogProps {
   isOpen: boolean;
@@ -46,11 +39,14 @@ interface BlueprintExportDialogProps {
   limeBaColors: LimeBaColor[];
   motifs: MotifItem[];
   fillLayersConfig: BatikFillLayersConfig;
+  /** Desain langsung dari state studio: sumber jumlah motif, pratinjau, dan ekspor. */
+  design: RenderableDesign;
+  previewLayerScale: number;
   priceRupiah: number;
   watermarkText: string;
   asnRegulationText: string;
   legalNoticeText: string;
-  onGenerateSnapshots: () => Promise<BlueprintDialogSnapshots | null>;
+  onOrderCreated: () => void;
 }
 
 export function BlueprintExportDialog({
@@ -64,15 +60,25 @@ export function BlueprintExportDialog({
   limeBaColors,
   motifs,
   fillLayersConfig,
+  design,
+  previewLayerScale,
   priceRupiah,
+  watermarkText,
   asnRegulationText,
   legalNoticeText,
-  onGenerateSnapshots,
+  onOrderCreated,
 }: BlueprintExportDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pointerStartedOutsideRef = useRef(false);
 
-  const [isGenerating, setIsGenerating] = useState(true);
+  const paymentPanelRef = useRef<HTMLDivElement>(null);
+  const productionRef = useRef<Promise<ProductionImages> | null>(null);
+
+  const [previews, setPreviews] = useState<{ front: string | null; back: string | null }>({
+    front: null,
+    back: null,
+  });
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isExportingPng, setIsExportingPng] = useState(false);
@@ -95,7 +101,6 @@ export function BlueprintExportDialog({
     dialog.addEventListener("close", lockAfterDownload);
     return () => dialog.removeEventListener("close", lockAfterDownload);
   }, [forget]);
-  const [snapshots, setSnapshots] = useState<BlueprintDialogSnapshots | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   // Sinkronkan native <dialog> dengan state React tanpa merender custom backdrop palsu
@@ -111,28 +116,51 @@ export function BlueprintExportDialog({
     if (!dialog.open) {
       dialog.showModal();
     }
+  }, [isOpen]);
 
-    let cancelled = false;
-    Promise.resolve()
-      .then(() => {
-        if (cancelled) return null;
-        setIsGenerating(true);
-        return onGenerateSnapshots();
-      })
-      .then((res) => {
-        if (!cancelled) setSnapshots(res);
-      })
-      .catch(() => {
-        if (!cancelled) setSnapshots(null);
-      })
-      .finally(() => {
-        if (!cancelled) setIsGenerating(false);
-      });
+  // Pratinjau ringan, satu sisi per giliran, setelah dialog tampil. Selama belum lunas hanya
+  // versi berwatermark yang pernah dibuat; gambar produksi baru dirender saat diunduh.
+  useEffect(() => {
+    if (!isOpen) return;
+    let isCancelled = false;
+    const urls: string[] = [];
+
+    const run = async () => {
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      if (isCancelled) return;
+      setPreviewFailed(false);
+      setPreviews({ front: null, back: null });
+      for (const [key, side] of [
+        ["front", "tampak_depan"],
+        ["back", "tampak_belakang"],
+      ] as const) {
+        const watermark = isPaid ? null : watermarkText;
+        const blob = await renderPreview(design, side, watermark, previewLayerScale);
+        if (isCancelled) return;
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        setPreviews((prev) => ({ ...prev, [key]: url }));
+      }
+    };
+    run().catch(() => {
+      if (!isCancelled) setPreviewFailed(true);
+    });
 
     return () => {
-      cancelled = true;
+      isCancelled = true;
+      urls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [isOpen, onGenerateSnapshots, retry]);
+  }, [design, isOpen, isPaid, previewLayerScale, retry, watermarkText]);
+
+  useEffect(() => {
+    productionRef.current = null;
+  }, [design]);
+
+  // Begitu QR jadi, bawa ke layar: di HP panel ini berada di bawah pratinjau.
+  const hasOrder = Boolean(order);
+  useEffect(() => {
+    if (hasOrder) paymentPanelRef.current?.scrollIntoView({ block: "nearest" });
+  }, [hasOrder, isPaid]);
 
   // Reset returnValue saat dialog ditutup lewat Escape, closedby="any", atau tombol
   useEffect(() => {
@@ -177,13 +205,34 @@ export function BlueprintExportDialog({
     };
   }, [onClose]);
 
-  const items = snapshots?.items ?? [];
+  const { items } = design;
+  const frontCount = items.filter((i) => i.viewSide === "tampak_depan").length;
   const violationCount = items.filter((i) => i.validationStatus === "violation").length;
   const formattedPrice = `Rp ${(order?.amount ?? priceRupiah).toLocaleString("id-ID")}`;
+  const isPreviewReady = Boolean(previews.front && previews.back);
+  const isExporting = isExportingPdf || isExportingPng;
+
+  const handlePay = async () => {
+    if (!isPreviewReady) return;
+    if (await payment.createQr()) onOrderCreated();
+  };
+
+  const loadProductionImages = (): Promise<ProductionImages> => {
+    productionRef.current ??= (async () => {
+      const front = await renderProduction(design, "tampak_depan");
+      const back = await renderProduction(design, "tampak_belakang");
+      return { front, back };
+    })();
+    productionRef.current.catch(() => {
+      productionRef.current = null;
+    });
+    return productionRef.current;
+  };
 
   const handleDownloadPdf = async () => {
-    if (!snapshots || !isPaid) return;
+    if (!isPaid || isExporting) return;
     setIsExportingPdf(true);
+    setStatusMessage("Menyiapkan gambar resolusi tinggi dan menyusun PDF…");
     try {
       await exportBlueprintPdf({
         transactionId: orderId,
@@ -193,29 +242,28 @@ export function BlueprintExportDialog({
         baseColor,
         limeBaColors,
         motifs,
-        items: snapshots.items,
+        items,
         fillLayersConfig,
-        frontDataUrl: snapshots.frontClean,
-        backDataUrl: snapshots.backClean,
+        images: await loadProductionImages(),
         asnRegulationText,
         legalNoticeText,
       });
       hasDownloadedRef.current = true;
       setStatusMessage("Dokumen Cetak Biru Produksi (PDF A4) berhasil diunduh.");
     } catch {
-      setStatusMessage("PDF gagal dibuat. Periksa koneksi dan coba lagi.");
+      setStatusMessage("PDF gagal dibuat. Pembayaran Anda tetap tersimpan, silakan coba lagi.");
     } finally {
       setIsExportingPdf(false);
     }
   };
 
   const handleDownloadPng = async () => {
-    if (!snapshots || !isPaid) return;
+    if (!isPaid || isExporting) return;
     setIsExportingPng(true);
+    setStatusMessage("Menyiapkan gambar resolusi tinggi…");
     try {
       await exportCombinedPng({
-        frontDataUrl: snapshots.frontClean,
-        backDataUrl: snapshots.backClean,
+        images: await loadProductionImages(),
         template,
         selectedSize,
         baseColor,
@@ -224,29 +272,27 @@ export function BlueprintExportDialog({
       hasDownloadedRef.current = true;
       setStatusMessage("Mockup PNG resolusi tinggi berhasil diunduh.");
     } catch {
-      setStatusMessage("PNG gagal dibuat. Coba lagi.");
+      setStatusMessage("PNG gagal dibuat. Pembayaran Anda tetap tersimpan, silakan coba lagi.");
     } finally {
       setIsExportingPng(false);
     }
   };
 
-  const frontPreviewSrc = isPaid
-    ? snapshots?.frontClean
-    : snapshots?.frontWatermarked;
-  const backPreviewSrc = isPaid
-    ? snapshots?.backClean
-    : snapshots?.backWatermarked;
+  const sides = [
+    { key: "front", label: "Tampak Depan", src: previews.front, count: frontCount },
+    { key: "back", label: "Tampak Belakang", src: previews.back, count: items.length - frontCount },
+  ];
 
   return (
     <dialog
       ref={dialogRef}
       closedby={order ? "closerequest" : "any"}
       aria-labelledby="blueprint-dialog-title"
-      className="m-auto w-[min(920px,calc(100vw-2rem))] max-h-[90vh] overflow-y-auto rounded-lg border border-[#E4E4E7] bg-[#FFFFFF] p-0 text-[#18181B] shadow-2xl"
+      className="studio-dialog m-auto w-[min(920px,calc(100vw-2rem))] max-h-[90vh] overflow-y-auto rounded-lg border border-[#E4E4E7] bg-[#FFFFFF] p-0 text-[#18181B] shadow-2xl"
     >
       {/* Tajuk Dialog */}
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E4E4E7] bg-[#FFFFFF] px-5 py-3.5">
-        <div>
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E4E4E7] bg-[#FFFFFF] px-4 py-2.5 md:px-5 md:py-3.5">
+        <div className="min-w-0">
           <h2 id="blueprint-dialog-title" className="text-base font-bold text-[#18181B]">
             {isPaid
               ? "Lisensi Produksi Aktif — Cetak Biru BintikVerse"
@@ -261,14 +307,14 @@ export function BlueprintExportDialog({
           type="button"
           onClick={() => dialogRef.current?.close("cancel")}
           aria-label="Tutup dialog pratinjau ekspor"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] transition-colors duration-150 hover:bg-[#F3F4F6]"
+          className="inline-flex h-11 w-11 shrink-0 lg:h-9 lg:w-9 items-center justify-center rounded-md border border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] transition-colors duration-150 hover:bg-[#F3F4F6]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       {/* Isi Dialog */}
-      <div className="space-y-4 p-5">
+      <div className="space-y-3 p-3 md:space-y-4 md:p-5">
         {/* Peringatan bila desain masih menyimpan pelanggaran pakem ketat */}
         {violationCount > 0 && (
           <div
@@ -287,62 +333,57 @@ export function BlueprintExportDialog({
           </div>
         )}
 
-        {!isGenerating && !snapshots && (
+        {items.length === 0 && (
+          <p className="rounded-md border border-[#FDE68A] bg-[#FEF3C7] p-3 text-xs text-[#92400E]">
+            Belum ada motif utama pada desain ini. Cetak biru hanya akan berisi latar kain.
+          </p>
+        )}
+
+        {previewFailed && (
           <button
             type="button"
-            className="rounded-md border bg-white p-3 text-sm text-[#B91C1C]"
+            className="min-h-11 w-full rounded-md border border-[#B91C1C] bg-[#FFFFFF] p-3 text-left text-sm text-[#B91C1C]"
             onClick={() => setRetry((n) => n + 1)}
           >
-            Gagal menyiapkan gambar. Ketuk untuk mencoba lagi.
+            Pratinjau gagal disiapkan, jadi pembayaran dikunci dulu. Ketuk untuk mencoba lagi.
           </button>
         )}
-        {/* Pratinjau Tampak Depan & Tampak Belakang */}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <figure className="rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-3">
-            <div className="flex aspect-[900/740] items-center justify-center overflow-hidden rounded border border-[#E4E4E7] bg-[#FFFFFF]">
-              {isGenerating || !frontPreviewSrc ? (
-                <span className="text-xs text-[#52525B]">{isGenerating ? "Menyiapkan pratinjau Tampak Depan…" : "Gambar belum tersedia"}</span>
-              ) : (
-                <img
-                  src={frontPreviewSrc}
-                  alt="Pratinjau desain tampak depan"
-                  className="h-full w-full object-contain"
-                />
-              )}
-            </div>
-            <figcaption className="mt-2 flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#18181B]">Tampak Depan</span>
-              <span className="font-mono text-[11px] text-[#52525B]">
-                {items.filter((i) => i.viewSide === "tampak_depan").length} motif
-              </span>
-            </figcaption>
-          </figure>
 
-          <figure className="rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-3">
-            <div className="flex aspect-[900/740] items-center justify-center overflow-hidden rounded border border-[#E4E4E7] bg-[#FFFFFF]">
-              {isGenerating || !backPreviewSrc ? (
-                <span className="text-xs text-[#52525B]">{isGenerating ? "Menyiapkan pratinjau Tampak Belakang…" : "Gambar belum tersedia"}</span>
-              ) : (
-                <img
-                  src={backPreviewSrc}
-                  alt="Pratinjau desain tampak belakang"
-                  className="h-full w-full object-contain"
-                />
-              )}
-            </div>
-            <figcaption className="mt-2 flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#18181B]">Tampak Belakang</span>
-              <span className="font-mono text-[11px] text-[#52525B]">
-                {items.filter((i) => i.viewSide === "tampak_belakang").length} motif
-              </span>
-            </figcaption>
-          </figure>
+        {/* Pratinjau Tampak Depan & Tampak Belakang */}
+        <div className="grid grid-cols-2 gap-2 md:gap-3">
+          {sides.map((side) => (
+            <figure
+              key={side.key}
+              className="min-w-0 rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-2 md:p-3"
+            >
+              <div className="flex aspect-[900/740] items-center justify-center overflow-hidden rounded border border-[#E4E4E7] bg-[#FFFFFF]">
+                {side.src ? (
+                  <img
+                    src={side.src}
+                    alt={`Pratinjau desain ${side.label.toLowerCase()}`}
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <span className="px-2 text-center text-xs text-[#52525B]">
+                    {previewFailed ? "Gambar belum tersedia" : "Menyiapkan pratinjau…"}
+                  </span>
+                )}
+              </div>
+              <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-x-2 text-xs">
+                <span className="font-semibold text-[#18181B]">{side.label}</span>
+                <span className="font-mono text-[11px] text-[#52525B]">{side.count} motif</span>
+              </figcaption>
+            </figure>
+          ))}
         </div>
 
         {/* Panel Pembayaran QRIS (Midtrans) atau Tombol Unduh Terbuka */}
         {!isPaid ? (
-          <div className="grid grid-cols-1 gap-4 rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-4 md:grid-cols-[auto_1fr]">
-            <div className="flex flex-col items-center rounded-md border border-[#E4E4E7] bg-[#FFFFFF] p-3">
+          <div
+            ref={paymentPanelRef}
+            className="grid grid-cols-1 gap-4 rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-3 md:grid-cols-[auto_1fr] md:p-4"
+          >
+            <div className={`${order ? "flex" : "hidden md:flex"} flex-col items-center rounded-md border border-[#E4E4E7] bg-[#FFFFFF] p-3`}>
               <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#18181B]">
                 <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>QRIS</span>
@@ -358,10 +399,14 @@ export function BlueprintExportDialog({
                     href={order.qrUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1 text-[11px] underline text-[#52525B]"
+                    className="mt-1 inline-flex min-h-11 items-center px-3 text-xs underline text-[#52525B] md:min-h-0 md:text-[11px]"
                   >
                     Perbesar QR
                   </a>
+                  <p className="max-w-60 text-center text-xs leading-snug text-[#52525B] lg:hidden">
+                    Bayar dari HP ini? Screenshot QR, lalu pilih “scan dari galeri” di aplikasi
+                    pembayaran. Setelah bayar, kembali ke halaman ini.
+                  </p>
                   <span className="mt-1 font-mono text-[11px] text-[#52525B]">{order.orderId}</span>
                 </>
               ) : (
@@ -400,31 +445,52 @@ export function BlueprintExportDialog({
                 </p>
                 <button
                   type="button"
-                  onClick={order ? payment.checkStatus : payment.createQr}
-                  disabled={!payment.isConfigured || payment.isCreating || isGenerating || !snapshots}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#18181B] px-4 text-xs font-semibold text-[#FAFAFA] transition-colors duration-150 hover:bg-[#27272A] disabled:opacity-50"
+                  onClick={order ? payment.checkStatus : handlePay}
+                  disabled={
+                    !payment.isConfigured ||
+                    payment.isCreating ||
+                    payment.isChecking ||
+                    (!order && !isPreviewReady)
+                  }
+                  className="inline-flex h-11 w-full items-center justify-center gap-1.5 md:h-9 md:w-auto rounded-md bg-[#18181B] px-4 text-xs font-semibold text-[#FAFAFA] transition-colors duration-150 hover:bg-[#27272A] disabled:opacity-50"
                 >
-                  {order ? (
-                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  {order || payment.isCreating ? (
+                    <RefreshCw
+                      className={`h-4 w-4 ${
+                        payment.isCreating || payment.isChecking ? "animate-spin" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
                   ) : (
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   )}
                   <span>
-                    {order ? "Cek Status" : payment.isCreating ? "Membuat QR…" : "Bayar dengan QRIS"}
+                    {order
+                      ? payment.isChecking
+                        ? "Mengecek…"
+                        : "Cek Status"
+                      : payment.isCreating
+                      ? "Membuat QR…"
+                      : isPreviewReady || previewFailed
+                      ? "Bayar dengan QRIS"
+                      : "Menyiapkan pratinjau…"}
                   </span>
                 </button>
               </div>
             </div>
           </div>
         ) : (
-          <div className="space-y-3 rounded-md border border-[#BBF7D0] bg-[#DCFCE7] p-4 text-[#166534]">
+          <div
+            ref={paymentPanelRef}
+            className="space-y-3 rounded-md border border-[#BBF7D0] bg-[#DCFCE7] p-4 text-[#166534]"
+          >
             <div className="flex items-start gap-2.5">
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
               <div>
                 <h3 className="text-sm font-bold">
                   Lisensi Produksi Aktif — Watermark Telah Dihapus
                 </h3>
-                <p className="mt-0.5 text-xs leading-snug">
+                <p role="status" className="mt-0.5 text-xs leading-snug">
                   {statusMessage ??
                     `Pembayaran diterima (${orderId}). Unduhan tanpa watermark sudah terbuka.`}
                 </p>
@@ -435,8 +501,8 @@ export function BlueprintExportDialog({
               <button
                 type="button"
                 onClick={handleDownloadPdf}
-                disabled={!snapshots || isExportingPdf || isExportingPng}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#18181B] px-4 text-xs font-semibold text-[#FAFAFA] transition-colors duration-150 hover:bg-[#27272A]"
+                disabled={isExporting}
+                className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-md bg-[#18181B] px-4 text-xs font-semibold text-[#FAFAFA] transition-colors duration-150 hover:bg-[#27272A] disabled:opacity-50 md:h-9 md:w-auto"
               >
                 <FileText className="h-4 w-4" aria-hidden="true" />
                 <span>{isExportingPdf ? "Memproses PDF…" : "Unduh Cetak Biru Produksi (PDF A4)"}</span>
@@ -445,8 +511,8 @@ export function BlueprintExportDialog({
               <button
                 type="button"
                 onClick={handleDownloadPng}
-                disabled={!snapshots || isExportingPdf || isExportingPng}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#18181B] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#18181B] transition-colors duration-150 hover:bg-[#F3F4F6] disabled:opacity-50"
+                disabled={isExporting}
+                className="inline-flex h-11 w-full items-center justify-center gap-1.5 md:h-9 md:w-auto rounded-md border border-[#18181B] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#18181B] transition-colors duration-150 hover:bg-[#F3F4F6] disabled:opacity-50"
               >
                 <ImageIcon className="h-4 w-4" aria-hidden="true" />
                 <span>{isExportingPng ? "Memproses PNG…" : "Unduh Mockup PNG High-Res"}</span>
@@ -458,7 +524,7 @@ export function BlueprintExportDialog({
                   payment.forget();
                   dialogRef.current?.close("done");
                 }}
-                className="ml-auto inline-flex h-9 items-center gap-1 rounded-md border border-[#E4E4E7] bg-[#FFFFFF] px-3 text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6]"
+                className="inline-flex h-11 w-full items-center justify-center gap-1 md:ml-auto md:h-9 md:w-auto rounded-md border border-[#E4E4E7] bg-[#FFFFFF] px-3 text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Selesai (kunci lagi)</span>

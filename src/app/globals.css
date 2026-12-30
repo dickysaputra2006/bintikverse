@@ -56,6 +56,43 @@ dialog[open] {
   flex-direction: column;
 }
 
+/* Studio di HP/tablet memenuhi layar tanpa gulir halaman: bilah alamat Chrome Android tidak
+   lagi mengubah tinggi viewport di tengah gestur, dan tarik-untuk-muat-ulang dimatikan. */
+@media (max-width: 1023px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .studio-dialog[open] {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+.mobile-sheet {
+  animation: sheet-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-sheet {
+    animation: none;
+  }
+}
+
 /* Pola latar titik halus untuk area kanvas studio */
 .studio-canvas-grid {
   background-color: #F3F4F6;

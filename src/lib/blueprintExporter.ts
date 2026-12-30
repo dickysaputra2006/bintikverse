@@ -12,6 +12,13 @@ import { computeObjectDimensionsCm, hexToRgbAndCmyk } from "@/lib/unitConverter"
 import { composeBatikFillLayers } from "@/lib/batikFillEngine";
 import { validateStrictMotifZeroRotation } from "@/lib/batikCollisionEngine";
 import { renderFillAndBorderSummarySection } from "@/lib/blueprintPdfSections";
+import { yieldToMain } from "@/lib/garmentLayers";
+
+/** Gambar produksi PNG tanpa watermark, sudah dirender pada skala 2x. */
+export interface ProductionImages {
+  front: Blob;
+  back: Blob;
+}
 
 export interface BlueprintExportParams {
   transactionId: string;
@@ -23,8 +30,7 @@ export interface BlueprintExportParams {
   motifs: MotifItem[];
   items: CanvasObjectItem[];
   fillLayersConfig?: BatikFillLayersConfig;
-  frontDataUrl: string;
-  backDataUrl: string;
+  images: ProductionImages;
   asnRegulationText: string;
   legalNoticeText: string;
 }
@@ -209,8 +215,7 @@ export async function exportBlueprintPdf(params: BlueprintExportParams): Promise
     motifs,
     items,
     fillLayersConfig,
-    frontDataUrl,
-    backDataUrl,
+    images,
     asnRegulationText,
     legalNoticeText,
   } = params;
@@ -224,6 +229,11 @@ export async function exportBlueprintPdf(params: BlueprintExportParams): Promise
     seed: 202505,
   };
 
+  const [frontPng, backPng] = await Promise.all(
+    [images.front, images.back].map(async (blob) => new Uint8Array(await blob.arrayBuffer()))
+  );
+  await yieldToMain();
+
   const frontItemsOnly = items.filter((i) => i.viewSide === "tampak_depan");
   const backItemsOnly = items.filter((i) => i.viewSide === "tampak_belakang");
   const fillFront = composeBatikFillLayers({
@@ -234,6 +244,7 @@ export async function exportBlueprintPdf(params: BlueprintExportParams): Promise
     sideItems: frontItemsOnly,
     motifs,
   });
+  await yieldToMain();
   const fillBack = composeBatikFillLayers({
     template,
     side: "tampak_belakang",
@@ -381,20 +392,22 @@ export async function exportBlueprintPdf(params: BlueprintExportParams): Promise
   const rawImgW = rawImgH / aspect;
   const boxH = rawImgH + 12;
 
-  const drawMockupCard = (bx: number, title: string, dataUrl: string) => {
+  const drawMockupCard = (bx: number, title: string, png: Uint8Array) => {
     pdf.setDrawColor(212, 212, 216);
     pdf.setFillColor(250, 250, 250);
     pdf.rect(bx, y, boxW, boxH, "FD");
     const imgX = bx + (boxW - rawImgW) / 2;
-    pdf.addImage(dataUrl, "PNG", imgX, y + 3, rawImgW, rawImgH, undefined, "FAST");
+    pdf.addImage(png, "PNG", imgX, y + 3, rawImgW, rawImgH, undefined, "FAST");
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(8.5);
     pdf.setTextColor(24, 24, 27);
     pdf.text(title, bx + boxW / 2, y + boxH - 3.5, { align: "center" });
   };
 
-  drawMockupCard(margin, "TAMPAK DEPAN (FRONT VIEW)", frontDataUrl);
-  drawMockupCard(margin + boxW + boxGap, "TAMPAK BELAKANG (BACK VIEW)", backDataUrl);
+  drawMockupCard(margin, "TAMPAK DEPAN (FRONT VIEW)", frontPng);
+  await yieldToMain();
+  drawMockupCard(margin + boxW + boxGap, "TAMPAK BELAKANG (BACK VIEW)", backPng);
+  await yieldToMain();
 
   y += boxH + 7;
 
@@ -706,13 +719,16 @@ export async function exportBlueprintPdf(params: BlueprintExportParams): Promise
   pdf.save(`BintikVerse-CetakBiru-${template.id}-${transactionId}.pdf`);
 }
 
-function loadHtmlImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = (err) => reject(err);
-    img.src = src;
-  });
+async function loadBlobImage(blob: Blob): Promise<HTMLImageElement> {
+  const url = URL.createObjectURL(blob);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return image;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 /**
@@ -720,19 +736,17 @@ function loadHtmlImage(src: string): Promise<HTMLImageElement> {
  * menjadi satu file PNG siap unduh beserta tajuk informasi pola & ID lisensi.
  */
 export async function exportCombinedPng(params: {
-  frontDataUrl: string;
-  backDataUrl: string;
+  images: ProductionImages;
   template: GarmentTemplate;
   selectedSize: string;
   baseColor: FabricBaseColor;
   transactionId: string;
 }): Promise<void> {
-  const { frontDataUrl, backDataUrl, template, selectedSize, baseColor, transactionId } =
-    params;
+  const { images, template, selectedSize, baseColor, transactionId } = params;
 
   const [frontImg, backImg] = await Promise.all([
-    loadHtmlImage(frontDataUrl),
-    loadHtmlImage(backDataUrl),
+    loadBlobImage(images.front),
+    loadBlobImage(images.back),
   ]);
 
   const panelW = frontImg.naturalWidth || 900;
@@ -748,8 +762,8 @@ export async function exportCombinedPng(params: {
   const canvas = document.createElement("canvas");
   canvas.width = totalW;
   canvas.height = totalH;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) throw new Error("Memori perangkat tidak cukup untuk membuat PNG.");
 
   // Latar belakang netral studio
   ctx.fillStyle = "#FAFAFA";
@@ -792,11 +806,18 @@ export async function exportCombinedPng(params: {
   ctx.fillText("TAMPAK DEPAN", padding + panelW / 2, yStart + panelH + 30);
   ctx.fillText("TAMPAK BELAKANG", rightX + panelW / 2, yStart + panelH + 30);
 
-  const dataUrl = canvas.toDataURL("image/png", 1.0);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  canvas.width = 0;
+  canvas.height = 0;
+  if (!blob) throw new Error("PNG gagal dikodekan.");
+
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  link.href = dataUrl;
+  link.href = url;
   link.download = `BintikVerse-Mockup-${template.id}-${transactionId}.png`;
   document.body.appendChild(link);
   link.click();
-  document.body.removeChild(link);
+  link.remove();
+  // Pengelola unduhan Android membaca Blob setelah klik, jadi jangan langsung dicabut.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

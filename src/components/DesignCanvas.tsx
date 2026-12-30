@@ -9,80 +9,57 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  Canvas,
-  FabricImage,
-  FabricObject,
-  FabricText,
-  Path,
-  Point,
-  Rect,
-  StaticCanvas,
-  util,
-} from "fabric";
+import { Canvas, FabricObject, FabricText, Path, Point, Rect, config, util } from "fabric";
 import { Hand, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import type {
   BatikFillLayersConfig,
   CanvasObjectItem,
   ColorRole,
-  ColorRoleMap,
   GarmentTemplate,
   MotifItem,
   PakemZoneDef,
-  PlacementZoneBox,
   ViewSide,
 } from "@/types/bintik";
-import type { BlueprintDialogSnapshots } from "@/components/BlueprintExportDialog";
-import { buildFillUnderlayForSide } from "@/lib/batikFillEngine";
 import {
   clampRotationForMotif,
   normalizeAngleDeg,
   validateMotifPlacement,
 } from "@/lib/pakemEngine";
 import {
-  recolorMotifSvg,
-  splitAndRecolorTemplateSvg,
-  svgToDataUrl,
-} from "@/lib/svgTintService";
-
-interface ValidTransformSnapshot {
-  left: number;
-  top: number;
-  scaleX: number;
-  scaleY: number;
-  angle: number;
-  flipX: boolean;
-  flipY: boolean;
-}
-
-interface FabricMotifMeta {
-  instanceId: string;
-  motifId: string;
-  roleColors: ColorRoleMap;
-  lastValidTransform: ValidTransformSnapshot;
-  validationStatus: "ok" | "advisory" | "violation";
-  validationMessages: string[];
-  detectedZones: PlacementZoneBox[];
-  primaryZoneLabel: string;
-}
+  buildGarmentLayers,
+  garmentLayersKey,
+  loadMotifBitmap,
+  resolveItemTransform,
+  trimGarmentLayers,
+  trimMotifBitmaps,
+  type GarmentLayers,
+  type MotifBitmap,
+} from "@/lib/garmentLayers";
+import { GarmentLayerObject, MotifObject, type MotifState } from "@/lib/fabricObjects";
 
 export interface DesignCanvasHandle {
   addMotifAtCenter: (motifId: string) => Promise<void>;
-  addMotifAtClientPoint: (motifId: string, clientX: number, clientY: number) => Promise<void>;
   updateSelectedAngle: (angleDeg: number) => void;
+  rotateSelectedBy: (deltaDeg: number) => void;
   updateSelectedScaleFactor: (factor: number) => void;
   toggleSelectedFlipX: () => void;
   toggleSelectedFlipY: () => void;
-  updateSelectedRoleColor: (role: ColorRole, hex: string) => Promise<void>;
-  resetSelectedColors: () => Promise<void>;
+  updateSelectedRoleColor: (role: ColorRole, hex: string) => void;
+  resetSelectedColors: () => void;
   bringSelectedForward: () => void;
   sendSelectedBackward: () => void;
-  duplicateSelected: () => Promise<void>;
+  duplicateSelected: () => void;
   deleteSelected: () => void;
-  focusObjectById: (instanceId: string) => void;
   resetViewportZoom: () => void;
-  renderSnapshots: () => Promise<BlueprintDialogSnapshots | null>;
 }
+
+/** Perubahan motif selalu berupa fungsi atas state terbaru, bukan salinan isi kanvas. */
+export type MutateItems = (
+  viewSide: ViewSide,
+  templateId: string,
+  mutate: (items: CanvasObjectItem[]) => CanvasObjectItem[],
+  coalesceKey?: string
+) => void;
 
 interface DesignCanvasProps {
   template: GarmentTemplate;
@@ -93,78 +70,33 @@ interface DesignCanvasProps {
   zoneDict: Record<string, PakemZoneDef>;
   showZoneGuides: boolean;
   itemsForActiveView: CanvasObjectItem[];
-  allItems: CanvasObjectItem[];
   selectedInstanceId: string | null;
-  validateBeforeAdd?: (motifId: string) => { allowed: boolean; message: string | null };
-  onCommitItemsForView: (
-    viewSide: ViewSide,
-    nextItems: CanvasObjectItem[],
-    recordHistory?: boolean
-  ) => void;
+  /** Tata letak HP/tablet: kontrol besar, tanpa label zona di kanvas. */
+  isCompact: boolean;
+  /** Bagian bawah kanvas (0 sampai 1) yang tertutup panel. */
+  coveredRatio: number;
+  hideControls: boolean;
+  validateBeforeAdd: (motifId: string) => { allowed: boolean; message: string | null };
+  onMutateItems: MutateItems;
   onSelectInstance: (instanceId: string | null) => void;
   onToast: (
     message: string,
     severity: "info" | "warning" | "error" | "success"
   ) => void;
-  watermarkText: string;
 }
 
-const svgTextCache = new Map<string, string>();
-const svgPendingCache = new Map<string, Promise<string>>();
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 2.6;
+const MAX_ZOOM_TOUCH = 4;
+/** Tunda penyusunan ulang isen-isen sampai pengguna berhenti menggeser motif. */
+const LAYER_SETTLE_MS = 220;
 
-async function fetchSvgText(url: string): Promise<string> {
-  const hit = svgTextCache.get(url);
-  if (hit) return hit;
-
-  const pending = svgPendingCache.get(url);
-  if (pending) return pending;
-
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 12000);
-  const p = fetch(url, { signal: controller.signal })
-    .then((res) => {
-      if (!res.ok) {
-        throw new Error(`Gagal memuat SVG (${res.status}): ${url}`);
-      }
-      return res.text();
-    })
-    .then((txt) => {
-      svgTextCache.set(url, txt);
-      svgPendingCache.delete(url);
-      return txt;
-    })
-    .catch((err) => {
-      svgPendingCache.delete(url);
-      throw err;
-    })
-    .finally(() => window.clearTimeout(timer));
-
-  svgPendingCache.set(url, p);
-  return p;
+/** Resolusi bitmap latar per piksel templat. */
+export function previewLayerScale(isCompact: boolean): number {
+  return isCompact ? 1.5 : 2;
 }
 
-// Pertahankan detail SVG pada ekspor. Pada layar sentuh, simpan satu bitmap
-// latar supaya Fabric tidak menggambar ulang ribuan titik untuk setiap gerakan.
-function compactPreview() {
-  return window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches;
-}
-
-async function previewBackground(svg: string, rasterize: boolean, signal: AbortSignal) {
-  if (!rasterize) return FabricImage.fromURL(svgToDataUrl(svg), { signal });
-  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-  try {
-    const image = await util.loadImage(url, { signal });
-    const bitmap = document.createElement("canvas");
-    bitmap.width = image.naturalWidth;
-    bitmap.height = image.naturalHeight;
-    const ctx = bitmap.getContext("2d");
-    if (!ctx) throw new Error("Kanvas pratinjau tidak tersedia");
-    ctx.drawImage(image, 0, 0);
-    return new FabricImage(bitmap);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
+const motifBitmapSide = (isCompact: boolean) => (isCompact ? 512 : 900);
 
 function createInstanceId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -173,16 +105,52 @@ function createInstanceId(): string {
   return `motif-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function captureTransform(obj: FabricObject): ValidTransformSnapshot {
+const round = (value: number, digits: number) => Math.round(value * digits) / digits;
+
+function toItem(obj: MotifObject, motifName: string): CanvasObjectItem {
+  const box = obj.getBoundingRect();
   return {
-    left: obj.left ?? 0,
-    top: obj.top ?? 0,
-    scaleX: obj.scaleX ?? 1,
-    scaleY: obj.scaleY ?? 1,
-    angle: obj.angle ?? 0,
-    flipX: Boolean(obj.flipX),
-    flipY: Boolean(obj.flipY),
+    ...obj.state,
+    motifName,
+    leftPx: round(box.left, 10),
+    topPx: round(box.top, 10),
+    widthPx: round(box.width, 10),
+    heightPx: round(box.height, 10),
+    centerXPx: round(obj.left, 100),
+    centerYPx: round(obj.top, 100),
+    scaleX: round(obj.scaleX, 10000),
+    scaleY: round(obj.scaleY, 10000),
+    angleDeg: normalizeAngleDeg(obj.angle),
+    flipX: obj.flipX,
+    flipY: obj.flipY,
   };
+}
+
+function toMotifState(item: CanvasObjectItem): MotifState {
+  const {
+    instanceId,
+    motifId,
+    viewSide,
+    roleColors,
+    validationStatus,
+    validationMessages,
+    detectedZones,
+    primaryZoneLabel,
+  } = item;
+  return {
+    instanceId,
+    motifId,
+    viewSide,
+    roleColors,
+    validationStatus,
+    validationMessages,
+    detectedZones,
+    primaryZoneLabel,
+  };
+}
+
+function getMotifObjects(canvas: Canvas): MotifObject[] {
+  return canvas.getObjects().filter((o): o is MotifObject => o instanceof MotifObject);
 }
 
 function extractClientXY(evt: Event): { x: number; y: number } | null {
@@ -212,104 +180,47 @@ function isEditableKeyboardTarget(target: EventTarget | null): boolean {
 }
 
 export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
-  function DesignCanvas(
-    {
+  function DesignCanvas(props, ref) {
+    const {
       template,
       activeView,
       baseColorHex,
       fillLayersConfig,
       motifs,
-      zoneDict,
       showZoneGuides,
       itemsForActiveView,
-      allItems,
       selectedInstanceId,
-      validateBeforeAdd,
-      onCommitItemsForView,
-      onSelectInstance,
-      onToast,
-      watermarkText,
-    },
-    ref
-  ) {
+      isCompact,
+      coveredRatio,
+      hideControls,
+    } = props;
+
     const containerRef = useRef<HTMLDivElement>(null);
-    const fabricHostRef = useRef<HTMLDivElement>(null);
     const canvasElRef = useRef<HTMLCanvasElement>(null);
-
     const fabricCanvasRef = useRef<Canvas | null>(null);
-    const metaMapRef = useRef<WeakMap<FabricObject, FabricMotifMeta>>(new WeakMap());
     const zoneGuideObjectsRef = useRef<FabricObject[]>([]);
-    const clipPathDRef = useRef<string | null>(null);
 
-    const prevFittedTemplateIdRef = useRef<string | null>(null);
-    const objectsTokenRef = useRef(0);
-    const lastEmittedItemsRef = useRef<CanvasObjectItem[] | null>(null);
-    const lastRenderedContextRef = useRef<{ view: ViewSide; templateId: string } | null>(
-      null
-    );
+    /** Yang benar-benar sedang tampil di kanvas, bisa tertinggal sesaat dari props. */
+    const shownRef = useRef<{
+      templateId: string;
+      view: ViewSide;
+      layers: GarmentLayers;
+      clip: Path2D | null;
+    } | null>(null);
+    const syncTokenRef = useRef(0);
+    /** True saat kanvas diubah oleh kode, supaya event seleksi Fabric tidak menimpa state. */
+    const isSyncingRef = useRef(false);
+    const hasUserViewportRef = useRef(false);
     const lastRotateWarnAtRef = useRef(0);
 
-    // Simpan ref terbaru props untuk callback Fabric event listener agar tidak stale
-    const latestPropsRef = useRef({
-      template,
-      activeView,
-      baseColorHex,
-      fillLayersConfig,
-      motifs,
-      zoneDict,
-      showZoneGuides,
-      itemsForActiveView,
-      allItems,
-      selectedInstanceId,
-      validateBeforeAdd,
-      onCommitItemsForView,
-      onSelectInstance,
-      onToast,
-      watermarkText,
-    });
-
+    // Props terbaru untuk callback Fabric yang dipasang sekali saat mount.
+    const latestPropsRef = useRef(props);
     useEffect(() => {
-      latestPropsRef.current = {
-        template,
-        activeView,
-        baseColorHex,
-        fillLayersConfig,
-        motifs,
-        zoneDict,
-        showZoneGuides,
-        itemsForActiveView,
-        allItems,
-        selectedInstanceId,
-        validateBeforeAdd,
-        onCommitItemsForView,
-        onSelectInstance,
-        onToast,
-        watermarkText,
-      };
+      latestPropsRef.current = props;
     });
 
-    const [showTexture, setShowTexture] = useState(false);
     const [previewFailed, setPreviewFailed] = useState(false);
     const [retry, setRetry] = useState(0);
-
-    // Muat pola dasar segera. Di HP, siapkan isian saat mendekati kanvas.
-    useEffect(() => {
-      const container = containerRef.current;
-      if (!container) return;
-      if (!compactPreview() || !("IntersectionObserver" in window)) {
-        const frame = requestAnimationFrame(() => setShowTexture(true));
-        return () => cancelAnimationFrame(frame);
-      }
-      const observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) {
-          observer.disconnect();
-          setShowTexture(true);
-        }
-      }, { rootMargin: "240px 0px" });
-      observer.observe(container);
-      return () => observer.disconnect();
-    }, []);
-
     const [zoomPercent, setZoomPercent] = useState(100);
     const [isDragOver, setIsDragOver] = useState(false);
     const [isPanMode, setIsPanMode] = useState(false);
@@ -350,8 +261,6 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
     const syncPanCursor = useCallback((canvas: Canvas) => {
       const activePan = isPanModeRef.current || isSpacePressedRef.current;
       canvas.skipTargetFind = activePan;
-      canvas.allowTouchScrolling = !activePan;
-      canvas.upperCanvasEl.style.touchAction = activePan ? "none" : "pan-y pinch-zoom";
       canvas.defaultCursor = activePan ? "grab" : "default";
       if (!panDragRef.current.active) {
         canvas.setCursor(canvas.defaultCursor);
@@ -367,64 +276,37 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
       }
     }, [isPanMode, syncPanCursor]);
 
-    const getMotifFabricObjects = useCallback((canvas: Canvas): FabricImage[] => {
-      return canvas
-        .getObjects()
-        .filter((obj) => metaMapRef.current.has(obj)) as FabricImage[];
+    const runSilently = useCallback((action: () => void) => {
+      isSyncingRef.current = true;
+      try {
+        action();
+      } finally {
+        isSyncingRef.current = false;
+      }
     }, []);
 
-    const serializeCanvasItems = useCallback(
-      (canvas: Canvas, viewSide: ViewSide): CanvasObjectItem[] => {
-        const { motifs: motifList } = latestPropsRef.current;
-        const motifById = new Map(motifList.map((m) => [m.id, m]));
-
-        return getMotifFabricObjects(canvas).map((obj) => {
-          const meta = metaMapRef.current.get(obj)!;
-          const bbox = obj.getBoundingRect();
-          const motifDef = motifById.get(meta.motifId);
-          return {
-            instanceId: meta.instanceId,
-            motifId: meta.motifId,
-            motifName: motifDef?.nama ?? meta.motifId,
-            viewSide,
-            leftPx: Math.round(bbox.left * 10) / 10,
-            topPx: Math.round(bbox.top * 10) / 10,
-            widthPx: Math.round(bbox.width * 10) / 10,
-            heightPx: Math.round(bbox.height * 10) / 10,
-            centerXPx: Math.round((obj.left ?? 0) * 100) / 100,
-            centerYPx: Math.round((obj.top ?? 0) * 100) / 100,
-            scaleX: Math.round((obj.scaleX ?? 1) * 10000) / 10000,
-            scaleY: Math.round((obj.scaleY ?? 1) * 10000) / 10000,
-            angleDeg: normalizeAngleDeg(obj.angle ?? 0),
-            flipX: Boolean(obj.flipX),
-            flipY: Boolean(obj.flipY),
-            roleColors: { ...meta.roleColors },
-            detectedZones: meta.detectedZones,
-            primaryZoneLabel: meta.primaryZoneLabel,
-            validationStatus: meta.validationStatus,
-            validationMessages: meta.validationMessages,
-          };
-        });
-      },
-      [getMotifFabricObjects]
-    );
-
-    const commitFromCanvas = useCallback(
-      (recordHistory = true) => {
-        const canvas = fabricCanvasRef.current;
-        if (!canvas) return;
-        const {
-          activeView: view,
-          template: tpl,
-          onCommitItemsForView: onCommit,
-        } = latestPropsRef.current;
-        const nextItems = serializeCanvasItems(canvas, view);
-        lastEmittedItemsRef.current = nextItems;
-        lastRenderedContextRef.current = { view, templateId: tpl.id };
-        onCommit(view, nextItems, recordHistory);
-      },
-      [serializeCanvasItems]
-    );
+    /** Mengirim hasil akhir satu motif ke state; motif lain tidak ikut ditulis ulang. */
+    const commitObject = useCallback((obj: MotifObject, coalesceKey?: string) => {
+      const { motifs: motifList, onMutateItems, template: tpl } = latestPropsRef.current;
+      const templateId = shownRef.current?.templateId ?? tpl.id;
+      const name = motifList.find((m) => m.id === obj.state.motifId)?.nama ?? obj.state.motifId;
+      const next = toItem(obj, name);
+      onMutateItems(
+        obj.state.viewSide,
+        templateId,
+        (items) => {
+          const index = items.findIndex((i) => i.instanceId === next.instanceId);
+          if (index < 0) return items;
+          const unchanged = (["centerXPx", "centerYPx", "scaleX", "scaleY", "angleDeg", "flipX", "flipY"] as const)
+            .every((key) => items[index][key] === next[key]);
+          if (unchanged) return items;
+          return items.map((item, i) =>
+            i === index ? { ...next, roleColors: item.roleColors } : item
+          );
+        },
+        coalesceKey
+      );
+    }, []);
 
     const fitCanvasToContainer = useCallback(() => {
       const canvas = fabricCanvasRef.current;
@@ -434,26 +316,51 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
       const wrapW = container.clientWidth;
       const wrapH = container.clientHeight;
       if (!wrapW || !wrapH) return;
-      const { calibrasi_kanvas } = latestPropsRef.current.template;
-      const tplW = calibrasi_kanvas.widthPx || 900;
-      const tplH = calibrasi_kanvas.heightPx || 740;
+      const { template: tpl, isCompact: compact, coveredRatio: covered } = latestPropsRef.current;
+      const tplW = tpl.calibrasi_kanvas.widthPx || 900;
+      const tplH = tpl.calibrasi_kanvas.heightPx || 740;
 
       if (wrapW !== canvas.width || wrapH !== canvas.height) {
         canvas.setDimensions({ width: wrapW, height: wrapH });
       }
 
-      const pad = 28;
+      // Layar kecil: pakai batas siluet pakaian, bukan seluruh lembar templat, agar baju lebih besar.
+      const clipD = compact ? shownRef.current?.layers.clipPathD : null;
+      const area = clipD
+        ? new Path(clipD).getBoundingRect()
+        : { left: 0, top: 0, width: tplW, height: tplH };
+      const pad = compact ? 14 : 28;
+      const coveredPx = compact ? (covered > 0 ? covered * wrapH : 60) : 0;
+      const freeH = Math.max(80, wrapH - coveredPx);
       const scale = Math.max(
-        0.25,
-        Math.min((wrapW - pad * 2) / tplW, (wrapH - pad * 2) / tplH)
+        compact ? 0.12 : MIN_ZOOM,
+        Math.min((wrapW - pad * 2) / area.width, (freeH - pad * 2) / area.height)
       );
-      const offsetX = (wrapW - tplW * scale) / 2;
-      const offsetY = (wrapH - tplH * scale) / 2;
 
-      canvas.setViewportTransform([scale, 0, 0, scale, offsetX, offsetY]);
+      canvas.setViewportTransform([
+        scale,
+        0,
+        0,
+        scale,
+        (wrapW - area.width * scale) / 2 - area.left * scale,
+        (freeH - area.height * scale) / 2 - area.top * scale,
+      ]);
+      hasUserViewportRef.current = false;
       canvas.requestRenderAll();
       setZoomPercent(Math.round(scale * 100));
     }, []);
+
+    const zoomAt = useCallback(
+      (canvas: Canvas, point: Point, zoom: number) => {
+        const max = latestPropsRef.current.isCompact ? MAX_ZOOM_TOUCH : MAX_ZOOM;
+        canvas.zoomToPoint(point, Math.max(MIN_ZOOM, Math.min(max, zoom)));
+        clampViewportPan(canvas);
+        canvas.setViewportTransform(canvas.viewportTransform);
+        hasUserViewportRef.current = true;
+        canvas.requestRenderAll();
+      },
+      [clampViewportPan]
+    );
 
     const renderZoneGuidesOverlay = useCallback(
       (canvas: Canvas, activeMotif: MotifItem | null, showGuides: boolean) => {
@@ -468,7 +375,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
           return;
         }
 
-        const { template: tpl, activeView: view } = latestPropsRef.current;
+        const { template: tpl, activeView: view, isCompact: compact } = latestPropsRef.current;
         const zones = tpl.tampilan[view].placementZones;
         const added: FabricObject[] = [];
 
@@ -496,10 +403,15 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
             stroke: strokeColor,
             strokeWidth: 1.5,
             strokeDashArray: [6, 4],
+            objectCaching: false,
             selectable: false,
             evented: false,
             excludeFromExport: true,
           });
+
+          added.push(rect);
+          // Di HP label ini hanya 4-5 px dan menutupi baju; nama zona tampil di bilah motif.
+          if (compact) return;
 
           const text = new FabricText(` ${zone.label} `, {
             left: zone.x + 5,
@@ -516,7 +428,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
             excludeFromExport: true,
           });
 
-          added.push(rect, text);
+          added.push(text);
         });
 
         // Sisipkan di indeks terbawah (di bawah semua motif) agar tidak menghalangi klik motif
@@ -529,185 +441,149 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
       []
     );
 
-    const applyObjectPakemEvaluation = useCallback(
-      (obj: FabricObject, isDraggingOrDrop: boolean): boolean => {
-        const meta = metaMapRef.current.get(obj);
-        if (!meta) return true;
+    /** Memvalidasi letak motif. Mengembalikan false bila posisinya ditolak dan dikembalikan. */
+    const evaluatePlacement = useCallback((obj: MotifObject, isGesture: boolean): boolean => {
+      const { motifs: motifList, template: tpl, zoneDict, onToast: toast } = latestPropsRef.current;
+      const motifDef = motifList.find((m) => m.id === obj.state.motifId);
+      if (!motifDef) return true;
+      const { constraints } = motifDef;
+      const isStrict = constraints.enforcementLevel === "strict";
 
-        const {
-          motifs: motifList,
-          template: tpl,
-          activeView: view,
-          zoneDict: zonesInfo,
-          onToast: toast,
-        } = latestPropsRef.current;
+      // Paksa pembatasan rotasi bila motif strict & dilarang terbalik
+      const clamped = clampRotationForMotif(obj.angle, motifDef);
+      if (clamped.wasClamped) obj.set("angle", clamped.angleDeg);
 
-        const motifDef = motifList.find((m) => m.id === meta.motifId);
-        if (!motifDef) return true;
+      // Paksa lepas flipY jika dilarang keras
+      if (obj.flipY && !constraints.allowFlipVertical && isStrict) {
+        obj.set("flipY", false);
+        toast(constraints.peringatanPelanggaran?.flipVertical ?? constraints.pakemMessage, "error");
+      }
+      obj.setCoords();
 
-        // Paksa pembatasan rotasi bila motif strict & dilarang terbalik
-        const clamped = clampRotationForMotif(obj.angle ?? 0, motifDef);
-        if (clamped.wasClamped) {
-          obj.set("angle", clamped.angleDeg);
-          obj.setCoords();
-        }
+      const result = validateMotifPlacement(
+        motifDef,
+        obj.angle,
+        obj.flipY,
+        obj.getBoundingRect(),
+        tpl.tampilan[obj.state.viewSide].placementZones,
+        zoneDict
+      );
 
-        // Paksa lepas flipY jika dilarang keras
-        if (
-          obj.flipY &&
-          !motifDef.constraints.allowFlipVertical &&
-          motifDef.constraints.enforcementLevel === "strict"
-        ) {
-          obj.set("flipY", false);
-          obj.setCoords();
-          toast(
-            motifDef.constraints.peringatanPelanggaran?.flipVertical ??
-              motifDef.constraints.pakemMessage,
-            "error"
-          );
-        }
-
-        const placementZones = tpl.tampilan[view].placementZones;
-        const result = validateMotifPlacement(
-          motifDef,
-          obj.angle ?? 0,
-          Boolean(obj.flipY),
-          obj.getBoundingRect(),
-          placementZones,
-          zonesInfo
+      if (
+        isGesture &&
+        isStrict &&
+        result.severity === "violation" &&
+        result.violationTypes.includes("zona")
+      ) {
+        // Kembalikan ke posisi sah terakhir (snap-back)
+        obj.set(obj.lastValid);
+        obj.setCoords();
+        toast(
+          result.messages[0] ?? `Penempatan ${motifDef.nama} ditolak oleh aturan pakem ketat.`,
+          "error"
         );
+        return false;
+      }
 
-        if (
-          isDraggingOrDrop &&
-          result.severity === "violation" &&
-          result.violationTypes.includes("zona") &&
-          motifDef.constraints.enforcementLevel === "strict"
-        ) {
-          // Kembalikan ke posisi sah terakhir (snap-back)
-          const prev = meta.lastValidTransform;
-          obj.set({
-            left: prev.left,
-            top: prev.top,
-            scaleX: prev.scaleX,
-            scaleY: prev.scaleY,
-            angle: prev.angle,
-            flipX: prev.flipX,
-            flipY: prev.flipY,
+      obj.state = {
+        ...obj.state,
+        validationStatus: result.severity,
+        validationMessages: result.messages,
+        detectedZones: result.detectedZones,
+        primaryZoneLabel: result.primaryZone?.label ?? "Area Bebas Pola",
+      };
+      obj.lastValid = obj.captureTransform();
+
+      if (isGesture && result.severity === "advisory" && result.messages.length > 0) {
+        toast(result.messages[0], "warning");
+      } else if (isGesture && clamped.wasClamped && clamped.warningMessage) {
+        toast(clamped.warningMessage, "warning");
+      }
+      return true;
+    }, []);
+
+    const createMotifObject = useCallback(
+      (source: MotifBitmap, state: MotifState, motif: MotifItem): MotifObject => {
+        const obj = new MotifObject(source, state);
+        const compact = latestPropsRef.current.isCompact;
+        const lockRotation =
+          !motif.constraints.allowRotation && motif.constraints.enforcementLevel === "strict";
+        obj.set({
+          lockRotation,
+          padding: compact ? 10 : 4,
+          cornerSize: compact ? 16 : 10,
+          touchCornerSize: compact ? 36 : 24,
+        });
+        // Di layar sentuh delapan gagang menutupi motif kecil, jadi cukup skala dan putar.
+        if (compact) {
+          obj.setControlsVisibility({
+            tl: false, tr: false, bl: false, ml: false, mr: false, mt: false, mb: false,
           });
-          obj.setCoords();
-          toast(
-            result.messages[0] ??
-              `Penempatan ${motifDef.nama} ditolak oleh aturan pakem ketat.`,
-            "error"
-          );
-          return false;
         }
-
-        meta.validationStatus = result.severity;
-        meta.validationMessages = result.messages;
-        meta.detectedZones = result.detectedZones;
-        meta.primaryZoneLabel = result.primaryZone?.label ?? "Area Bebas Pola";
-        meta.lastValidTransform = captureTransform(obj);
-
-        if (result.severity === "advisory" && result.messages.length > 0 && isDraggingOrDrop) {
-          toast(result.messages[0], "warning");
-        } else if (clamped.wasClamped && clamped.warningMessage && isDraggingOrDrop) {
-          toast(clamped.warningMessage, "warning");
-        }
-
-        return true;
+        if (lockRotation) obj.setControlVisible("mtr", false);
+        return obj;
       },
       []
     );
 
-    const mountFabricMotifFromSpec = useCallback(
-      async (
+    /** Mencocokkan objek kanvas dengan state per instanceId, tanpa membongkar yang sudah benar. */
+    const reconcileMotifs = useCallback(
+      (
         canvas: Canvas,
-        motif: MotifItem,
-        spec: {
-          instanceId: string;
-          centerX: number;
-          centerY: number;
-          scaleX?: number;
-          scaleY?: number;
-          targetWidthPx?: number;
-          angleDeg: number;
-          flipX: boolean;
-          flipY: boolean;
-          roleColors: ColorRoleMap;
-        }
-      ): Promise<FabricImage> => {
-        const rawSvg = await fetchSvgText(motif.svg_path);
-        const tintedSvg = recolorMotifSvg(rawSvg, spec.roleColors);
-        const img = await FabricImage.fromURL(svgToDataUrl(tintedSvg));
-
-        const isStrict = motif.constraints.enforcementLevel === "strict";
-        const lockRot = !motif.constraints.allowRotation && isStrict;
-
-        img.set({
-          originX: "center",
-          originY: "center",
-          left: spec.centerX,
-          top: spec.centerY,
-          angle: spec.angleDeg,
-          flipX: spec.flipX,
-          flipY: spec.flipY,
-          lockRotation: lockRot,
-          lockScalingFlip: true,
-          transparentCorners: false,
-          cornerStyle: "circle",
-          cornerColor: "#18181B",
-          cornerStrokeColor: "#FAFAFA",
-          cornerSize: 10,
-          borderColor: "#18181B",
-          borderScaleFactor: 1.5,
-          padding: 4,
-          centeredRotation: true,
-        });
-
-        if (typeof spec.scaleX === "number" && typeof spec.scaleY === "number") {
-          img.set({ scaleX: spec.scaleX, scaleY: spec.scaleY });
-        } else if (spec.targetWidthPx) {
-          img.scaleToWidth(spec.targetWidthPx);
-        }
-
-        if (lockRot) {
-          img.setControlVisible("mtr", false);
-        }
-
-        if (clipPathDRef.current) {
-          img.clipPath = new Path(clipPathDRef.current, {
-            absolutePositioned: true,
+        items: CanvasObjectItem[],
+        sources: MotifBitmap[],
+        clip: Path2D | null
+      ) => {
+        const { motifs: motifList, selectedInstanceId: selectedId, isCompact: compact } =
+          latestPropsRef.current;
+        runSilently(() => {
+          const leftovers = new Map(getMotifObjects(canvas).map((o) => [o.state.instanceId, o]));
+          const ordered = items.map((item, index) => {
+            const source = sources[index];
+            let obj = leftovers.get(item.instanceId);
+            leftovers.delete(item.instanceId);
+            if (!obj) {
+              const motif = motifList.find((m) => m.id === item.motifId)!;
+              obj = createMotifObject(source, toMotifState(item), motif);
+              canvas.add(obj);
+            }
+            const { centerX, centerY, scaleX, scaleY } = resolveItemTransform(item, source);
+            obj.bitmap = source.bitmap;
+            obj.state = toMotifState(item);
+            obj.garmentClip = clip;
+            obj.set({
+              left: centerX,
+              top: centerY,
+              scaleX,
+              scaleY,
+              angle: item.angleDeg,
+              flipX: item.flipX,
+              flipY: item.flipY,
+            });
+            obj.setCoords();
+            obj.lastValid = obj.captureTransform();
+            return obj;
           });
-        }
 
-        img.setCoords();
+          const removed = [...leftovers.values()];
+          const active = canvas.getActiveObject();
+          if (active && removed.includes(active as MotifObject)) canvas.discardActiveObject();
+          if (removed.length > 0) canvas.remove(...removed);
 
-        const zones = latestPropsRef.current.template.tampilan[latestPropsRef.current.activeView]
-          .placementZones;
-        const validation = validateMotifPlacement(
-          motif,
-          img.angle ?? 0,
-          Boolean(img.flipY),
-          img.getBoundingRect(),
-          zones,
-          latestPropsRef.current.zoneDict
-        );
+          const offset = zoneGuideObjectsRef.current.length;
+          ordered.forEach((obj, index) => {
+            if (canvas.getObjects()[offset + index] !== obj) {
+              canvas.moveObjectTo(obj, offset + index);
+            }
+          });
 
-        metaMapRef.current.set(img, {
-          instanceId: spec.instanceId,
-          motifId: motif.id,
-          roleColors: { ...spec.roleColors },
-          lastValidTransform: captureTransform(img),
-          validationStatus: validation.severity,
-          validationMessages: validation.messages,
-          detectedZones: validation.detectedZones,
-          primaryZoneLabel: validation.primaryZone?.label ?? "Area Bebas Pola",
+          const selected = ordered.find((o) => o.state.instanceId === selectedId);
+          if (selected && canvas.getActiveObject() !== selected) canvas.setActiveObject(selected);
+          trimMotifBitmaps(compact ? 24 : 48, ordered.map((o) => o.bitmap));
         });
-
-        return img;
+        canvas.requestRenderAll();
       },
-      []
+      [createMotifObject, runSilently]
     );
 
     // ==============================================
@@ -720,9 +596,11 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
 
       let fabricCanvas: Canvas;
       try {
+        // Layar HP bisa 3x sampai 4x; di atas 2x hanya menambah memori tanpa terlihat bedanya.
+        config.configure({ devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
         fabricCanvas = new Canvas(canvasEl, {
-          allowTouchScrolling: true,
-          enableRetinaScaling: !compactPreview(),
+          allowTouchScrolling: false,
+          enableRetinaScaling: true,
           preserveObjectStacking: true,
           controlsAboveOverlay: true,
           selection: false,
@@ -737,38 +615,22 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
       fabricCanvasRef.current = fabricCanvas;
       syncPanCursor(fabricCanvas);
 
-      const syncSelectionHighlight = (selectedObj: FabricObject | undefined) => {
-        const meta = selectedObj ? metaMapRef.current.get(selectedObj) : undefined;
-        const {
-          onSelectInstance: selectCb,
-          motifs: motifList,
-          showZoneGuides: guidesOn,
-        } = latestPropsRef.current;
-        selectCb(meta ? meta.instanceId : null);
-        const activeMotif = meta
-          ? motifList.find((m) => m.id === meta.motifId) ?? null
-          : null;
-        renderZoneGuidesOverlay(fabricCanvas, activeMotif, guidesOn);
+      const emitSelection = () => {
+        if (isSyncingRef.current) return;
+        const active = fabricCanvas.getActiveObject();
+        latestPropsRef.current.onSelectInstance(
+          active instanceof MotifObject ? active.state.instanceId : null
+        );
       };
-
-      fabricCanvas.on("selection:created", (e) => {
-        syncSelectionHighlight(e.selected?.[0]);
-      });
-
-      fabricCanvas.on("selection:updated", (e) => {
-        syncSelectionHighlight(e.selected?.[0]);
-      });
-
-      fabricCanvas.on("selection:cleared", () => {
-        syncSelectionHighlight(undefined);
-      });
+      fabricCanvas.on("selection:created", emitSelection);
+      fabricCanvas.on("selection:updated", emitSelection);
+      fabricCanvas.on("selection:cleared", emitSelection);
 
       fabricCanvas.on("object:rotating", (e) => {
         const obj = e.target;
-        const meta = metaMapRef.current.get(obj);
-        if (!meta) return;
+        if (!(obj instanceof MotifObject)) return;
         const motifDef = latestPropsRef.current.motifs.find(
-          (m) => m.id === meta.motifId
+          (m) => m.id === obj.state.motifId
         );
         if (!motifDef) return;
 
@@ -785,10 +647,10 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
 
       fabricCanvas.on("object:modified", (e) => {
         const obj = e.target;
-        if (!obj || !metaMapRef.current.has(obj)) return;
-        applyObjectPakemEvaluation(obj, true);
+        if (isSyncingRef.current || !(obj instanceof MotifObject)) return;
+        evaluatePlacement(obj, true);
         fabricCanvas.requestRenderAll();
-        commitFromCanvas(true);
+        commitObject(obj);
       });
 
       fabricCanvas.on("mouse:down", (opt) => {
@@ -799,7 +661,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
           isPanModeRef.current ||
           isSpacePressedRef.current ||
           isMiddleOrAlt ||
-          (!opt.target && !("touches" in evt));
+          !opt.target;
 
         if (!wantsPan) return;
 
@@ -827,6 +689,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
         fabricCanvas.relativePan(new Point(dx, dy));
         clampViewportPan(fabricCanvas);
         fabricCanvas.setViewportTransform(fabricCanvas.viewportTransform);
+        hasUserViewportRef.current = true;
         fabricCanvas.setCursor("grabbing");
         fabricCanvas.requestRenderAll();
       });
@@ -841,19 +704,77 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
 
       fabricCanvas.on("mouse:wheel", (opt) => {
         const evt = opt.e;
-        if (!evt.ctrlKey && window.matchMedia("(max-width: 1023px)").matches) return;
         evt.preventDefault();
         evt.stopPropagation();
-
-        let zoom = fabricCanvas.getZoom();
-        zoom *= 0.999 ** evt.deltaY;
-        zoom = Math.max(0.25, Math.min(2.6, zoom));
-        fabricCanvas.zoomToPoint(opt.viewportPoint, zoom);
-        clampViewportPan(fabricCanvas);
-        fabricCanvas.setViewportTransform(fabricCanvas.viewportTransform);
-        fabricCanvas.requestRenderAll();
-        setZoomPercent(Math.round(zoom * 100));
+        zoomAt(fabricCanvas, opt.viewportPoint, fabricCanvas.getZoom() * 0.999 ** evt.deltaY);
+        setZoomPercent(Math.round(fabricCanvas.getZoom() * 100));
       });
+
+      // Cubit dua jari: zoom dan geser sekaligus. Ditangkap sebelum Fabric supaya jari kedua
+      // tidak ikut menyeret motif; touchend tetap diteruskan agar Fabric menutup gesturnya.
+      let pinch: { distance: number; center: Point } | null = null;
+      let isPinching = false;
+      const readPinch = (e: TouchEvent) => {
+        const rect = container.getBoundingClientRect();
+        const [a, b] = [e.touches[0], e.touches[1]];
+        return {
+          distance: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
+          center: new Point(
+            (a.clientX + b.clientX) / 2 - rect.left,
+            (a.clientY + b.clientY) / 2 - rect.top
+          ),
+        };
+      };
+      const handleTouchStart = (e: TouchEvent) => {
+        if (e.touches.length < 2) return;
+        if (!fabricCanvas.upperCanvasEl.contains(e.target as Node)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isPinching) {
+          isPinching = true;
+          panDragRef.current.active = false;
+          const active = fabricCanvas.getActiveObject();
+          if (active instanceof MotifObject) {
+            runSilently(() => {
+              active.set(active.lastValid);
+              fabricCanvas.endCurrentTransform();
+              active.setCoords();
+            });
+          }
+        }
+        pinch = readPinch(e);
+      };
+      const handleTouchMove = (e: TouchEvent) => {
+        if (!isPinching) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.touches.length < 2 || !pinch) return;
+        const next = readPinch(e);
+        fabricCanvas.relativePan(next.center.subtract(pinch.center));
+        zoomAt(fabricCanvas, next.center, fabricCanvas.getZoom() * (next.distance / pinch.distance));
+        pinch = next;
+      };
+      const handleTouchEnd = (e: TouchEvent) => {
+        if (!isPinching) return;
+        pinch = null;
+        if (e.touches.length === 0) {
+          isPinching = false;
+          setZoomPercent(Math.round(fabricCanvas.getZoom() * 100));
+        }
+      };
+      const touchOptions = { capture: true, passive: false } as const;
+      container.addEventListener("touchstart", handleTouchStart, touchOptions);
+      container.addEventListener("touchmove", handleTouchMove, touchOptions);
+      window.addEventListener("touchend", handleTouchEnd, true);
+      window.addEventListener("touchcancel", handleTouchEnd, true);
+
+      // Android bisa membuang isi kanvas saat aplikasi di latar belakang (layar hitam/kosong).
+      const redraw = () => {
+        if (document.visibilityState === "visible") fabricCanvas.requestRenderAll();
+      };
+      const lowerCanvas = fabricCanvas.getElement();
+      lowerCanvas.addEventListener("contextrestored", redraw);
+      document.addEventListener("visibilitychange", redraw);
 
       const handleWindowKeyDown = (e: KeyboardEvent) => {
         if (e.code !== "Space" || e.repeat) return;
@@ -900,7 +821,18 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
           resizeFrame = 0;
           if (container.clientWidth !== fabricCanvas.width ||
               container.clientHeight !== fabricCanvas.height) {
-            fitCanvasToContainer();
+            if (!hasUserViewportRef.current) {
+              fitCanvasToContainer();
+              return;
+            }
+            // Pertahankan zoom pengguna; cukup sesuaikan ukuran kanvas.
+            fabricCanvas.setDimensions({
+              width: container.clientWidth,
+              height: container.clientHeight,
+            });
+            clampViewportPan(fabricCanvas);
+            fabricCanvas.setViewportTransform(fabricCanvas.viewportTransform);
+            fabricCanvas.requestRenderAll();
           }
         });
       });
@@ -912,263 +844,195 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
         window.removeEventListener("blur", handleWindowBlur);
         observer.disconnect();
         cancelAnimationFrame(resizeFrame);
-        lastRenderedContextRef.current = null;
-        fabricCanvas.dispose();
+        container.removeEventListener("touchstart", handleTouchStart, touchOptions);
+        container.removeEventListener("touchmove", handleTouchMove, touchOptions);
+        window.removeEventListener("touchend", handleTouchEnd, true);
+        window.removeEventListener("touchcancel", handleTouchEnd, true);
+        lowerCanvas.removeEventListener("contextrestored", redraw);
+        document.removeEventListener("visibilitychange", redraw);
+        syncTokenRef.current += 1;
+        shownRef.current = null;
+        zoneGuideObjectsRef.current = [];
+        void fabricCanvas.dispose();
         fabricCanvasRef.current = null;
       };
     }, [
-      applyObjectPakemEvaluation,
       clampViewportPan,
-      commitFromCanvas,
+      commitObject,
+      evaluatePlacement,
       fitCanvasToContainer,
-      renderZoneGuidesOverlay,
+      runSilently,
       syncPanCursor,
+      zoomAt,
     ]);
 
     // ==============================================
-    // SINKRONISASI TEMPLAT KAIN, WARNA DASAR & CLIP
+    // SINKRONISASI STATE -> KANVAS
     // ==============================================
     useEffect(() => {
       const canvas = fabricCanvasRef.current;
       if (!canvas) return;
-
-      let cancelled = false;
-      const controller = new AbortController();
-      const { signal } = controller;
-      const timer = window.setTimeout(() => controller.abort(), 16000);
-      const viewConfig = template.tampilan[activeView];
-
-      (async () => {
-        try {
-          const rawSvg = await fetchSvgText(viewConfig.svg_path);
-          if (cancelled) return;
-
-          const fillUnderlaySvg = showTexture
-            ? buildFillUnderlayForSide({
-                template,
-                side: activeView,
-                baseColorHex,
-                fillLayersConfig,
-                sideItems: itemsForActiveView,
-                motifs,
-              })
-            : null;
-          const layers = splitAndRecolorTemplateSvg(
-            rawSvg,
-            baseColorHex,
-            fillUnderlaySvg
-          );
-          clipPathDRef.current = layers.clipPathD;
-
-          const [bgImg, ovImg] = await Promise.all([
-            previewBackground(layers.fabricBaseSvgString, compactPreview() && !!fillUnderlaySvg, signal),
-            FabricImage.fromURL(svgToDataUrl(layers.detailsSvgString), { signal }),
-          ]);
-          if (cancelled) return;
-
-          bgImg.set({
-            originX: "left",
-            originY: "top",
-            left: 0,
-            top: 0,
-            selectable: false,
-            evented: false,
-          });
-          ovImg.set({
-            originX: "left",
-            originY: "top",
-            left: 0,
-            top: 0,
-            selectable: false,
-            evented: false,
-          });
-
-          canvas.backgroundImage?.dispose();
-          canvas.overlayImage?.dispose();
-          canvas.backgroundImage = bgImg;
-          canvas.overlayImage = ovImg;
-
-          // Perbarui clipPath pada motif aktif agar selalu tepat mengikuti pola
-          getMotifFabricObjects(canvas).forEach((mObj) => {
-            mObj.clipPath = layers.clipPathD
-              ? new Path(layers.clipPathD, { absolutePositioned: true })
-              : undefined;
-            mObj.dirty = true;
-          });
-
-          if (prevFittedTemplateIdRef.current !== template.id) {
-            prevFittedTemplateIdRef.current = template.id;
-            fitCanvasToContainer();
-          } else {
-            canvas.requestRenderAll();
-          }
-          setPreviewFailed(false);
-          markStudioReady();
-        } catch {
-          if (cancelled) return;
-          markStudioReady();
-          setPreviewFailed(true);
-        } finally {
-          window.clearTimeout(timer);
-        }
-      })();
-      return () => {
-        cancelled = true;
-        window.clearTimeout(timer);
-        controller.abort();
+      const token = ++syncTokenRef.current;
+      const isStale = () => token !== syncTokenRef.current || fabricCanvasRef.current !== canvas;
+      const layerParams = {
+        template,
+        side: activeView,
+        baseColorHex,
+        fill: fillLayersConfig,
+        items: itemsForActiveView,
+        motifs,
+        scale: previewLayerScale(isCompact),
       };
+
+      const showLayers = (layers: GarmentLayers) => {
+        const width = template.calibrasi_kanvas.widthPx || 900;
+        const height = template.calibrasi_kanvas.heightPx || 740;
+        const isNewTemplate = shownRef.current?.templateId !== template.id;
+        shownRef.current = {
+          templateId: template.id,
+          view: activeView,
+          layers,
+          clip: layers.clipPathD ? new Path2D(layers.clipPathD) : null,
+        };
+        canvas.backgroundImage = new GarmentLayerObject(layers.base, width, height);
+        canvas.overlayImage = new GarmentLayerObject([layers.details], width, height);
+        trimGarmentLayers(isCompact ? 6 : 12, layers);
+        if (isNewTemplate) fitCanvasToContainer();
+        canvas.requestRenderAll();
+        markStudioReady();
+      };
+
+      const loadSources = () =>
+        Promise.all(
+          itemsForActiveView.map((item) => {
+            const motif = motifs.find((m) => m.id === item.motifId);
+            if (!motif) throw new Error(`Motif ${item.motifId} tidak ditemukan`);
+            return loadMotifBitmap(motif, item.roleColors, motifBitmapSide(isCompact));
+          })
+        );
+
+      const sync = async () => {
+        // Tampilkan pola polos secepatnya saat pertama dibuka, isian batik menyusul.
+        if (!shownRef.current) {
+          const plain = await buildGarmentLayers({ ...layerParams, fill: null });
+          if (isStale()) return;
+          showLayers(plain);
+        }
+
+        const isSameSide = () =>
+          shownRef.current?.templateId === template.id && shownRef.current.view === activeView;
+        const needsLayers = () =>
+          !isSameSide() || shownRef.current?.layers.key !== garmentLayersKey(layerParams);
+
+        if (isSameSide()) {
+          const sources = await loadSources();
+          if (isStale()) return;
+          reconcileMotifs(canvas, itemsForActiveView, sources, shownRef.current!.clip);
+          if (needsLayers()) {
+            await new Promise((resolve) => setTimeout(resolve, LAYER_SETTLE_MS));
+            if (isStale()) return;
+            const layers = await buildGarmentLayers(layerParams);
+            if (isStale()) return;
+            showLayers(layers);
+          }
+        } else {
+          // Ganti sisi atau pola: latar dan motif ditukar bersamaan agar tidak pernah tercampur.
+          const [layers, sources] = await Promise.all([
+            buildGarmentLayers(layerParams),
+            loadSources(),
+          ]);
+          if (isStale()) return;
+          showLayers(layers);
+          reconcileMotifs(canvas, itemsForActiveView, sources, shownRef.current!.clip);
+        }
+        setPreviewFailed(false);
+      };
+
+      sync().catch(() => {
+        // State desain tidak tersentuh oleh kegagalan ini; hanya gambarnya yang perlu diulang.
+        if (isStale()) return;
+        markStudioReady();
+        setPreviewFailed(true);
+      });
     }, [
-      showTexture,
-      retry,
       activeView,
       baseColorHex,
       fillLayersConfig,
       fitCanvasToContainer,
-      getMotifFabricObjects,
+      isCompact,
       itemsForActiveView,
       motifs,
+      reconcileMotifs,
+      retry,
       template,
     ]);
 
-    // ==============================================
-    // SINKRONISASI PANDUAN ZONA KETIKA TOGGLE / SELEKSI BERUBAH
-    // ==============================================
+    // Seleksi mengikuti state, termasuk saat dipilih dari daftar motif.
     useEffect(() => {
       const canvas = fabricCanvasRef.current;
       if (!canvas) return;
-      const activeObj = canvas.getActiveObject();
-      const activeMeta = activeObj ? metaMapRef.current.get(activeObj) : undefined;
-      const activeMotif = activeMeta
-        ? motifs.find((m) => m.id === activeMeta.motifId) ?? null
-        : null;
+      const active = canvas.getActiveObject();
+      const target = getMotifObjects(canvas).find((o) => o.state.instanceId === selectedInstanceId);
+      if (target === active) return;
+      runSilently(() => {
+        if (target) canvas.setActiveObject(target);
+        else canvas.discardActiveObject();
+      });
+      canvas.requestRenderAll();
+    }, [runSilently, selectedInstanceId]);
+
+    const selectedMotifId =
+      itemsForActiveView.find((i) => i.instanceId === selectedInstanceId)?.motifId ?? null;
+    useEffect(() => {
+      const canvas = fabricCanvasRef.current;
+      if (!canvas) return;
+      const activeMotif = motifs.find((m) => m.id === selectedMotifId) ?? null;
       renderZoneGuidesOverlay(canvas, activeMotif, showZoneGuides);
-    }, [activeView, template, motifs, renderZoneGuidesOverlay, selectedInstanceId, showZoneGuides]);
+    }, [activeView, isCompact, motifs, renderZoneGuidesOverlay, selectedMotifId, showZoneGuides, template]);
 
-    // ==============================================
-    // REBUILD MOTIF SAAT PINDAH SISI / TEMPLAT / UNDO / REDO
-    // ==============================================
+    // Panel bawah menutupi kanvas: geser pakaian ke bagian yang masih terlihat.
     useEffect(() => {
-      const canvas = fabricCanvasRef.current;
-      if (!canvas) return;
-
-      // Bila pembaruan berasal dari aksi kanvas itu sendiri pada sisi & templat yang sama, hindari muat ulang penuh
-      const sameContext =
-        lastRenderedContextRef.current?.view === activeView &&
-        lastRenderedContextRef.current?.templateId === template.id;
-      if (sameContext && lastEmittedItemsRef.current === itemsForActiveView) {
-        return;
-      }
-
-      lastRenderedContextRef.current = { view: activeView, templateId: template.id };
-      lastEmittedItemsRef.current = itemsForActiveView;
-      const token = ++objectsTokenRef.current;
-
-      (async () => {
-        // Pastikan clipPath sudah tersedia sebelum memuat ulang motif
-        if (!clipPathDRef.current) {
-          try {
-            const rawTpl = await fetchSvgText(template.tampilan[activeView].svg_path);
-            const layers = splitAndRecolorTemplateSvg(rawTpl, baseColorHex);
-            clipPathDRef.current = layers.clipPathD;
-          } catch {
-            // abaikan jika templat belum siap
-          }
-        }
-        if (token !== objectsTokenRef.current || fabricCanvasRef.current !== canvas) return;
-
-        // Bersihkan motif lama saja (pertahankan panduan zona)
-        const existingMotifs = getMotifFabricObjects(canvas);
-        if (existingMotifs.length > 0) {
-          canvas.discardActiveObject();
-          canvas.remove(...existingMotifs);
-        }
-
-        const mounted: FabricImage[] = [];
-        for (const item of itemsForActiveView) {
-          const motifDef = motifs.find((m) => m.id === item.motifId);
-          if (!motifDef) continue;
-
-          const centerX =
-            typeof item.centerXPx === "number"
-              ? item.centerXPx
-              : item.leftPx + item.widthPx / 2;
-          const centerY =
-            typeof item.centerYPx === "number"
-              ? item.centerYPx
-              : item.topPx + item.heightPx / 2;
-
-          const fabricObj = await mountFabricMotifFromSpec(canvas, motifDef, {
-            instanceId: item.instanceId,
-            centerX,
-            centerY,
-            scaleX: item.scaleX,
-            scaleY: item.scaleY,
-            targetWidthPx: item.widthPx,
-            angleDeg: item.angleDeg,
-            flipX: item.flipX,
-            flipY: item.flipY,
-            roleColors: item.roleColors,
-          });
-          mounted.push(fabricObj);
-        }
-
-        if (token !== objectsTokenRef.current || fabricCanvasRef.current !== canvas) return;
-
-        mounted.forEach((m) => canvas.add(m));
-
-        const targetSelectedId = latestPropsRef.current.selectedInstanceId;
-        if (targetSelectedId) {
-          const target = mounted.find(
-            (m) => metaMapRef.current.get(m)?.instanceId === targetSelectedId
-          );
-          if (target) {
-            canvas.setActiveObject(target);
-          }
-        }
-
-        canvas.requestRenderAll();
-      })();
-    }, [
-      activeView,
-      baseColorHex,
-      getMotifFabricObjects,
-      itemsForActiveView,
-      motifs,
-      mountFabricMotifFromSpec,
-      template,
-    ]);
+      if (!hasUserViewportRef.current) fitCanvasToContainer();
+    }, [coveredRatio, fitCanvasToContainer, isCompact]);
 
     // ==============================================
-    // AKSI IMPERATIF DARI SIDEBAR & TOOLBAR
+    // AKSI IMPERATIF DARI PANEL & TOOLBAR
     // ==============================================
-    const addMotifInternal = useCallback(
+    const addMotif = useCallback(
       async (motifId: string, scenePoint?: { x: number; y: number }) => {
         const canvas = fabricCanvasRef.current;
         if (!canvas) return;
-        const {
-          motifs: motifList,
-          template: tpl,
-          activeView: view,
-          zoneDict: zonesInfo,
-          validateBeforeAdd: checkBeforeAdd,
-          onSelectInstance: selectCb,
-          onToast: toast,
-        } = latestPropsRef.current;
-
+        const { motifs: motifList, template: tpl, activeView: view, isCompact: compact } =
+          latestPropsRef.current;
         const motifDef = motifList.find((m) => m.id === motifId);
         if (!motifDef) return;
 
-        if (checkBeforeAdd) {
-          const compat = checkBeforeAdd(motifId);
-          if (!compat.allowed) {
-            toast(
-              compat.message ??
+        const isAllowed = () => {
+          const check = latestPropsRef.current.validateBeforeAdd(motifId);
+          if (!check.allowed) {
+            latestPropsRef.current.onToast(
+              check.message ??
                 `${motifDef.nama} tidak dapat digabungkan dengan pakem yang sudah terpasang.`,
               "error"
             );
-            return;
           }
+          return check.allowed;
+        };
+        if (!isAllowed()) return;
+
+        let source: MotifBitmap;
+        try {
+          source = await loadMotifBitmap(motifDef, motifDef.default_colors, motifBitmapSide(compact));
+        } catch {
+          latestPropsRef.current.onToast(
+            `${motifDef.nama} gagal dimuat. Periksa koneksi lalu coba lagi.`,
+            "error"
+          );
+          return;
         }
+        // Selama menunggu, pola bisa berganti atau motif lain bisa masuk lebih dulu.
+        const latest = latestPropsRef.current;
+        if (latest.template.id !== tpl.id || !isAllowed()) return;
 
         const zones = tpl.tampilan[view].placementZones;
         let centerX = (tpl.calibrasi_kanvas.widthPx || 900) / 2;
@@ -1184,10 +1048,8 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
             zones.find((z) => motifDef.constraints.recommendedZones.includes(z.id)) ??
             zones.find((z) => motifDef.constraints.allowedZones.includes(z.id)) ??
             zones[0];
-
           if (preferredZone) {
-            const countExisting = getMotifFabricObjects(canvas).length;
-            const stagger = (countExisting % 4) * 14 - 14;
+            const stagger = (latest.itemsForActiveView.length % 4) * 14 - 14;
             centerX = preferredZone.x + preferredZone.width / 2 + stagger;
             centerY = preferredZone.y + preferredZone.height / 2 + stagger;
             targetWidthPx = Math.max(
@@ -1198,450 +1060,208 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
         }
 
         const instanceId = createInstanceId();
-        const img = await mountFabricMotifFromSpec(canvas, motifDef, {
-          instanceId,
-          centerX,
-          centerY,
-          targetWidthPx,
-          angleDeg: 0,
-          flipX: false,
-          flipY: false,
-          roleColors: { ...motifDef.default_colors },
-        });
+        const obj = createMotifObject(
+          source,
+          {
+            instanceId,
+            motifId,
+            viewSide: view,
+            roleColors: { ...motifDef.default_colors },
+            validationStatus: "ok",
+            validationMessages: [],
+            detectedZones: [],
+            primaryZoneLabel: "Area Bebas Pola",
+          },
+          motifDef
+        );
+        obj.set({ left: centerX, top: centerY });
+        obj.scaleToWidth(targetWidthPx);
+        evaluatePlacement(obj, false);
 
-        // Cek apakah posisi drop manual menabrak zona terlarang pada motif strict
-        if (scenePoint && motifDef.constraints.enforcementLevel === "strict") {
-          const check = validateMotifPlacement(
-            motifDef,
-            0,
-            false,
-            img.getBoundingRect(),
-            zones,
-            zonesInfo
+        // Motif strict yang dijatuhkan ke zona terlarang ditolak
+        const { validationStatus, validationMessages } = obj.state;
+        if (
+          scenePoint &&
+          motifDef.constraints.enforcementLevel === "strict" &&
+          validationStatus === "violation"
+        ) {
+          latest.onToast(
+            validationMessages[0] ??
+              `Penempatan ${motifDef.nama} pada zona tersebut dilarang aturan pakem.`,
+            "error"
           );
-          if (check.severity === "violation" && check.violationTypes.includes("zona")) {
-            toast(
-              check.messages[0] ??
-                `Penempatan ${motifDef.nama} pada zona tersebut dilarang aturan pakem.`,
-              "error"
-            );
-            return;
-          }
+          return;
         }
 
-        canvas.add(img);
-        canvas.setActiveObject(img);
-        canvas.requestRenderAll();
-        selectCb(instanceId);
-        commitFromCanvas(true);
+        const item = toItem(obj, motifDef.nama);
+        latest.onMutateItems(view, tpl.id, (items) => [...items, item]);
+        if (latest.activeView === view) latest.onSelectInstance(instanceId);
 
         if (motifDef.constraints.enforcementLevel === "advisory") {
-          toast(`${motifDef.nama} ditambahkan. ${motifDef.constraints.pakemMessage}`, "info");
+          latest.onToast(
+            `${motifDef.nama} ditambahkan. ${motifDef.constraints.pakemMessage}`,
+            "info"
+          );
         }
       },
-      [commitFromCanvas, getMotifFabricObjects, mountFabricMotifFromSpec]
+      [createMotifObject, evaluatePlacement]
     );
 
-    const getActiveMotifObject = useCallback((): {
-      obj: FabricImage;
-      meta: FabricMotifMeta;
-      motifDef: MotifItem;
-    } | null => {
-      const canvas = fabricCanvasRef.current;
-      if (!canvas) return null;
-      const activeObj = canvas.getActiveObject();
-      if (!activeObj || !(activeObj instanceof FabricImage)) return null;
-      const meta = metaMapRef.current.get(activeObj);
-      if (!meta) return null;
-      const motifDef = latestPropsRef.current.motifs.find(
-        (m) => m.id === meta.motifId
-      );
-      if (!motifDef) return null;
-      return { obj: activeObj, meta, motifDef };
-    }, []);
+    useImperativeHandle(ref, () => {
+      const getActive = () => {
+        const obj = fabricCanvasRef.current?.getActiveObject();
+        if (!(obj instanceof MotifObject)) return null;
+        const motifDef = latestPropsRef.current.motifs.find((m) => m.id === obj.state.motifId);
+        return motifDef ? { obj, motifDef } : null;
+      };
 
-    useImperativeHandle(
-      ref,
-      () => ({
-        addMotifAtCenter: async (motifId) => {
-          await addMotifInternal(motifId);
-        },
+      const applyToActive = (
+        change: (obj: MotifObject, motifDef: MotifItem) => void,
+        coalesceKey?: string
+      ) => {
+        const active = getActive();
+        if (!active) return;
+        change(active.obj, active.motifDef);
+        evaluatePlacement(active.obj, false);
+        fabricCanvasRef.current?.requestRenderAll();
+        commitObject(active.obj, coalesceKey && `${coalesceKey}:${active.obj.state.instanceId}`);
+      };
 
-        addMotifAtClientPoint: async (motifId, clientX, clientY) => {
-          const canvas = fabricCanvasRef.current;
-          const container = containerRef.current;
-          if (!canvas || !container) return;
-          const rect = canvas.getElement().getBoundingClientRect();
-          const vpPoint = new Point(clientX - rect.left, clientY - rect.top);
-          const scenePoint = util.transformPoint(
-            vpPoint,
-            util.invertTransform(canvas.viewportTransform)
-          );
-          await addMotifInternal(motifId, { x: scenePoint.x, y: scenePoint.y });
-        },
-
-        updateSelectedAngle: (angleDeg) => {
-          const canvas = fabricCanvasRef.current;
-          const active = getActiveMotifObject();
-          if (!canvas || !active) return;
-
-          const clamped = clampRotationForMotif(angleDeg, active.motifDef);
-          active.obj.set("angle", clamped.angleDeg);
-          active.obj.setCoords();
-          applyObjectPakemEvaluation(active.obj, false);
+      const setAngle = (toAngle: (current: number) => number) =>
+        applyToActive((obj, motifDef) => {
+          const clamped = clampRotationForMotif(toAngle(obj.angle), motifDef);
+          obj.set("angle", clamped.angleDeg);
           if (clamped.wasClamped && clamped.warningMessage) {
             latestPropsRef.current.onToast(clamped.warningMessage, "warning");
           }
-          canvas.requestRenderAll();
-          commitFromCanvas(true);
-        },
+        }, "angle");
 
-        updateSelectedScaleFactor: (factor) => {
-          const canvas = fabricCanvasRef.current;
-          const active = getActiveMotifObject();
-          if (!canvas || !active) return;
+      /** Perubahan yang tidak menyangkut posisi langsung ditulis ke state. */
+      const mutateSelected = (
+        mutate: (items: CanvasObjectItem[], index: number) => CanvasObjectItem[],
+        coalesceKey?: string
+      ) => {
+        const { selectedInstanceId: id, activeView: view, template: tpl, onMutateItems } =
+          latestPropsRef.current;
+        if (!id) return;
+        onMutateItems(
+          view,
+          tpl.id,
+          (items) => {
+            const index = items.findIndex((i) => i.instanceId === id);
+            return index < 0 ? items : mutate(items, index);
+          },
+          coalesceKey && `${coalesceKey}:${id}`
+        );
+      };
 
-          const nextScaleX = Math.max(0.12, Math.min(4.5, (active.obj.scaleX ?? 1) * factor));
-          const nextScaleY = Math.max(0.12, Math.min(4.5, (active.obj.scaleY ?? 1) * factor));
-          active.obj.set({ scaleX: nextScaleX, scaleY: nextScaleY });
-          active.obj.setCoords();
-          applyObjectPakemEvaluation(active.obj, false);
-          canvas.requestRenderAll();
-          commitFromCanvas(true);
-        },
+      const swapLayer = (step: 1 | -1) =>
+        mutateSelected((items, index) => {
+          const target = index + step;
+          if (target < 0 || target >= items.length) return items;
+          const next = [...items];
+          [next[index], next[target]] = [next[target], next[index]];
+          return next;
+        });
+
+      return {
+        addMotifAtCenter: (motifId) => addMotif(motifId),
+        updateSelectedAngle: (angleDeg) => setAngle(() => angleDeg),
+        rotateSelectedBy: (deltaDeg) => setAngle((current) => current + deltaDeg),
+        updateSelectedScaleFactor: (factor) =>
+          applyToActive((obj) => {
+            obj.set({
+              scaleX: Math.max(0.12, Math.min(4.5, obj.scaleX * factor)),
+              scaleY: Math.max(0.12, Math.min(4.5, obj.scaleY * factor)),
+            });
+          }),
 
         toggleSelectedFlipX: () => {
-          const canvas = fabricCanvasRef.current;
-          const active = getActiveMotifObject();
-          if (!canvas || !active) return;
-
-          if (
-            !active.motifDef.constraints.allowFlipHorizontal &&
-            active.motifDef.constraints.enforcementLevel === "strict"
-          ) {
+          const active = getActive();
+          if (!active) return;
+          const { constraints, nama } = active.motifDef;
+          if (!constraints.allowFlipHorizontal && constraints.enforcementLevel === "strict") {
             latestPropsRef.current.onToast(
-              `Aturan Pakem: ${active.motifDef.nama} tidak diizinkan dicerminkan secara horizontal.`,
+              `Aturan Pakem: ${nama} tidak diizinkan dicerminkan secara horizontal.`,
               "error"
             );
             return;
           }
-
-          active.obj.set("flipX", !active.obj.flipX);
-          active.obj.setCoords();
-          applyObjectPakemEvaluation(active.obj, false);
-          canvas.requestRenderAll();
-          commitFromCanvas(true);
+          applyToActive((obj) => obj.set("flipX", !obj.flipX));
         },
 
         toggleSelectedFlipY: () => {
-          const canvas = fabricCanvasRef.current;
-          const active = getActiveMotifObject();
-          if (!canvas || !active) return;
-
-          if (
-            !active.motifDef.constraints.allowFlipVertical &&
-            active.motifDef.constraints.enforcementLevel === "strict"
-          ) {
+          const active = getActive();
+          if (!active) return;
+          const { constraints } = active.motifDef;
+          if (!constraints.allowFlipVertical && constraints.enforcementLevel === "strict") {
             latestPropsRef.current.onToast(
-              active.motifDef.constraints.peringatanPelanggaran?.flipVertical ??
-                active.motifDef.constraints.pakemMessage,
+              constraints.peringatanPelanggaran?.flipVertical ?? constraints.pakemMessage,
               "error"
             );
             return;
           }
-
-          active.obj.set("flipY", !active.obj.flipY);
-          active.obj.setCoords();
-          applyObjectPakemEvaluation(active.obj, false);
-          canvas.requestRenderAll();
-          commitFromCanvas(true);
+          applyToActive((obj) => obj.set("flipY", !obj.flipY));
         },
 
-        updateSelectedRoleColor: async (role, hex) => {
-          const canvas = fabricCanvasRef.current;
-          const active = getActiveMotifObject();
-          if (!canvas || !active) return;
+        updateSelectedRoleColor: (role, hex) =>
+          mutateSelected(
+            (items, index) =>
+              items.map((item, i) =>
+                i === index ? { ...item, roleColors: { ...item.roleColors, [role]: hex } } : item
+              ),
+            `color-${role}`
+          ),
 
-          const nextColors: ColorRoleMap = {
-            ...active.meta.roleColors,
-            [role]: hex,
-          };
-          active.meta.roleColors = nextColors;
-
-          const rawSvg = await fetchSvgText(active.motifDef.svg_path);
-          const tintedSvg = recolorMotifSvg(rawSvg, nextColors);
-          await active.obj.setSrc(svgToDataUrl(tintedSvg));
-          active.obj.setCoords();
-          canvas.requestRenderAll();
-          commitFromCanvas(true);
-        },
-
-        resetSelectedColors: async () => {
-          const canvas = fabricCanvasRef.current;
-          const active = getActiveMotifObject();
-          if (!canvas || !active) return;
-
-          const defaults: ColorRoleMap = { ...active.motifDef.default_colors };
-          active.meta.roleColors = defaults;
-
-          const rawSvg = await fetchSvgText(active.motifDef.svg_path);
-          const tintedSvg = recolorMotifSvg(rawSvg, defaults);
-          await active.obj.setSrc(svgToDataUrl(tintedSvg));
-          active.obj.setCoords();
-          canvas.requestRenderAll();
-          commitFromCanvas(true);
+        resetSelectedColors: () => {
+          const active = getActive();
+          if (!active) return;
+          mutateSelected((items, index) =>
+            items.map((item, i) =>
+              i === index ? { ...item, roleColors: { ...active.motifDef.default_colors } } : item
+            )
+          );
           latestPropsRef.current.onToast(
             `Warna motif ${active.motifDef.nama} dikembalikan ke palet Lime Ba bawaan.`,
             "info"
           );
         },
 
-        bringSelectedForward: () => {
-          const canvas = fabricCanvasRef.current;
-          const active = getActiveMotifObject();
-          if (!canvas || !active) return;
-          canvas.bringObjectForward(active.obj);
-          canvas.requestRenderAll();
-          commitFromCanvas(true);
-        },
+        bringSelectedForward: () => swapLayer(1),
+        sendSelectedBackward: () => swapLayer(-1),
 
-        sendSelectedBackward: () => {
-          const canvas = fabricCanvasRef.current;
-          const active = getActiveMotifObject();
-          if (!canvas || !active) return;
-          const guideCount = zoneGuideObjectsRef.current.length;
-          const currentIdx = canvas.getObjects().indexOf(active.obj);
-          if (currentIdx <= guideCount) return;
-          canvas.sendObjectBackwards(active.obj);
-          canvas.requestRenderAll();
-          commitFromCanvas(true);
-        },
-
-        duplicateSelected: async () => {
-          const canvas = fabricCanvasRef.current;
-          const active = getActiveMotifObject();
-          if (!canvas || !active) return;
-
+        duplicateSelected: () => {
+          const active = getActive();
+          if (!active) return;
+          const { obj: source, motifDef } = active;
           const instanceId = createInstanceId();
-          const clone = await mountFabricMotifFromSpec(canvas, active.motifDef, {
-            instanceId,
-            centerX: (active.obj.left ?? 0) + 22,
-            centerY: (active.obj.top ?? 0) + 22,
-            scaleX: active.obj.scaleX ?? 1,
-            scaleY: active.obj.scaleY ?? 1,
-            angleDeg: active.obj.angle ?? 0,
-            flipX: Boolean(active.obj.flipX),
-            flipY: Boolean(active.obj.flipY),
-            roleColors: { ...active.meta.roleColors },
-          });
-          canvas.add(clone);
-          canvas.setActiveObject(clone);
-          canvas.requestRenderAll();
+          const copy = createMotifObject(
+            { bitmap: source.bitmap, width: source.width, height: source.height },
+            { ...source.state, instanceId },
+            motifDef
+          );
+          copy.set({ ...source.captureTransform(), left: source.left + 22, top: source.top + 22 });
+          evaluatePlacement(copy, false);
+          const item = toItem(copy, motifDef.nama);
+          mutateSelected((items, index) => [...items, { ...item, roleColors: items[index].roleColors }]);
           latestPropsRef.current.onSelectInstance(instanceId);
-          commitFromCanvas(true);
         },
 
         deleteSelected: () => {
-          const canvas = fabricCanvasRef.current;
-          const active = getActiveMotifObject();
-          if (!canvas || !active) return;
-          canvas.discardActiveObject();
-          canvas.remove(active.obj);
-          canvas.requestRenderAll();
+          mutateSelected((items, index) => items.filter((_, i) => i !== index));
           latestPropsRef.current.onSelectInstance(null);
-          commitFromCanvas(true);
         },
 
-        focusObjectById: (instanceId) => {
-          const canvas = fabricCanvasRef.current;
-          if (!canvas) return;
-          const match = getMotifFabricObjects(canvas).find(
-            (o) => metaMapRef.current.get(o)?.instanceId === instanceId
-          );
-          if (match) {
-            canvas.setActiveObject(match);
-            canvas.requestRenderAll();
-            latestPropsRef.current.onSelectInstance(instanceId);
-          }
-        },
-
-        resetViewportZoom: () => {
-          fitCanvasToContainer();
-        },
-
-        renderSnapshots: async () => {
-          const {
-            template: tpl,
-            baseColorHex: clothHex,
-            fillLayersConfig: fillConfig,
-            motifs: motifList,
-            allItems: itemsSnapshot,
-            watermarkText: wmText,
-          } = latestPropsRef.current;
-
-          const renderOneSide = async (
-            side: ViewSide
-          ): Promise<{ clean: string; watermarked: string }> => {
-            const tplW = tpl.calibrasi_kanvas.widthPx || 900;
-            const tplH = tpl.calibrasi_kanvas.heightPx || 740;
-            const staticCanvas = new StaticCanvas(undefined, {
-              width: tplW,
-              height: tplH,
-              enableRetinaScaling: false,
-              renderOnAddRemove: false,
-              backgroundColor: "#FFFFFF",
-            });
-
-            try {
-              const rawTpl = await fetchSvgText(tpl.tampilan[side].svg_path);
-              const sideItems = itemsSnapshot.filter((it) => it.viewSide === side);
-              const fillUnderlaySvg = buildFillUnderlayForSide({
-                template: tpl,
-                side,
-                baseColorHex: clothHex,
-                fillLayersConfig: fillConfig,
-                sideItems,
-                motifs: motifList,
-              });
-              const layers = splitAndRecolorTemplateSvg(
-                rawTpl,
-                clothHex,
-                fillUnderlaySvg
-              );
-              const [bgImg, ovImg] = await Promise.all([
-                FabricImage.fromURL(svgToDataUrl(layers.fabricBaseSvgString)),
-                FabricImage.fromURL(svgToDataUrl(layers.detailsSvgString)),
-              ]);
-
-              bgImg.set({
-                originX: "left",
-                originY: "top",
-                left: 0,
-                top: 0,
-              });
-              ovImg.set({
-                originX: "left",
-                originY: "top",
-                left: 0,
-                top: 0,
-              });
-
-              staticCanvas.backgroundImage = bgImg;
-              staticCanvas.overlayImage = ovImg;
-
-              for (const item of sideItems) {
-                const motifDef = motifList.find((m) => m.id === item.motifId);
-                if (!motifDef) continue;
-                const rawMotif = await fetchSvgText(motifDef.svg_path);
-                const tintedMotif = recolorMotifSvg(rawMotif, item.roleColors);
-                const mImg = await FabricImage.fromURL(svgToDataUrl(tintedMotif));
-
-                const cx =
-                  typeof item.centerXPx === "number"
-                    ? item.centerXPx
-                    : item.leftPx + item.widthPx / 2;
-                const cy =
-                  typeof item.centerYPx === "number"
-                    ? item.centerYPx
-                    : item.topPx + item.heightPx / 2;
-
-                mImg.set({
-                  originX: "center",
-                  originY: "center",
-                  left: cx,
-                  top: cy,
-                  angle: item.angleDeg,
-                  flipX: item.flipX,
-                  flipY: item.flipY,
-                });
-
-                if (
-                  typeof item.scaleX === "number" &&
-                  typeof item.scaleY === "number"
-                ) {
-                  mImg.set({ scaleX: item.scaleX, scaleY: item.scaleY });
-                } else {
-                  mImg.scaleToWidth(item.widthPx);
-                }
-
-                if (layers.clipPathD) {
-                  mImg.clipPath = new Path(layers.clipPathD, {
-                    absolutePositioned: true,
-                  });
-                }
-
-                staticCanvas.add(mImg);
-              }
-
-              const clean = staticCanvas.toDataURL({
-                format: "png",
-                multiplier: 2,
-              });
-
-              // Tambah lapisan watermark berulang untuk pratinjau gratis
-              for (let wy = 90; wy < tplH; wy += 195) {
-                for (let wx = 120; wx < tplW; wx += 420) {
-                  const wm = new FabricText(wmText, {
-                    left: wx,
-                    top: wy,
-                    originX: "center",
-                    originY: "center",
-                    fontSize: 16,
-                    fontFamily: "sans-serif",
-                    fontWeight: "bold",
-                    fill: "#18181B",
-                    opacity: 0.14,
-                    angle: -24,
-                  });
-                  staticCanvas.add(wm);
-                }
-              }
-
-              const watermarked = staticCanvas.toDataURL({
-                format: "png",
-                multiplier: 1.25,
-              });
-
-              return { clean, watermarked };
-            } finally {
-              await staticCanvas.dispose();
-            }
-          };
-
-          // Lepaskan kanvas pertama sebelum menyiapkan sisi lain.
-          const frontRes = await renderOneSide("tampak_depan");
-          const backRes = await renderOneSide("tampak_belakang");
-
-          return {
-            frontClean: frontRes.clean,
-            frontWatermarked: frontRes.watermarked,
-            backClean: backRes.clean,
-            backWatermarked: backRes.watermarked,
-            items: itemsSnapshot,
-          };
-        },
-      }),
-      [
-        addMotifInternal,
-        applyObjectPakemEvaluation,
-        commitFromCanvas,
-        fitCanvasToContainer,
-        getActiveMotifObject,
-        getMotifFabricObjects,
-        mountFabricMotifFromSpec,
-      ]
-    );
+        resetViewportZoom: fitCanvasToContainer,
+      };
+    }, [addMotif, commitObject, createMotifObject, evaluatePlacement, fitCanvasToContainer]);
 
     const handleAdjustZoom = (delta: number) => {
       const canvas = fabricCanvasRef.current;
       if (!canvas) return;
-      const nextZoom = Math.max(0.25, Math.min(2.6, canvas.getZoom() + delta));
       const center = new Point(canvas.getWidth() / 2, canvas.getHeight() / 2);
-      canvas.zoomToPoint(center, nextZoom);
-      clampViewportPan(canvas);
-      canvas.setViewportTransform(canvas.viewportTransform);
-      canvas.requestRenderAll();
-      setZoomPercent(Math.round(nextZoom * 100));
+      zoomAt(canvas, center, canvas.getZoom() + delta);
+      setZoomPercent(Math.round(canvas.getZoom() * 100));
     };
 
     const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
@@ -1670,7 +1290,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
         vpPoint,
         util.invertTransform(canvas.viewportTransform)
       );
-      await addMotifInternal(motifId, { x: scenePoint.x, y: scenePoint.y });
+      await addMotif(motifId, { x: scenePoint.x, y: scenePoint.y });
     };
 
     return (
@@ -1684,7 +1304,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
         }`}
       >
         {/* Host DOM eksklusif Fabric.js agar terisolasi dari overlay HUD React */}
-        <div ref={fabricHostRef} className="absolute inset-0">
+        <div className="absolute inset-0">
           <canvas ref={canvasElRef} />
         </div>
 
@@ -1702,7 +1322,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
         )}
 
         {/* Lencana Sisi Aktif & Kalibrasi di Pojok Kiri Atas */}
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+        <div className="pointer-events-none absolute left-3 top-3 hidden flex-wrap items-center gap-1.5 lg:flex">
           <span className="rounded border border-[#E4E4E7] bg-[#FFFFFF]/95 px-2.5 py-1 text-xs font-semibold text-[#18181B] shadow-xs">
             {activeView === "tampak_depan" ? "Tampak Depan" : "Tampak Belakang"}
           </span>
@@ -1712,17 +1332,18 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
         </div>
 
         {/* Petunjuk Singkat Saat Kanvas Sisi Aktif Masih Kosong */}
-        {itemsForActiveView.length === 0 && (
-          <div className="pointer-events-none absolute bottom-14 left-3 right-3 lg:bottom-3 lg:right-auto max-w-xs rounded-md border border-[#E4E4E7] bg-[#FFFFFF]/95 px-3 py-2 text-xs text-[#52525B] shadow-xs">
-            <span className="lg:hidden">Usap untuk menggulir. Tekan ikon tangan untuk menggeser pola.</span>
+        {itemsForActiveView.length === 0 && !hideControls && (
+          <div className="pointer-events-none absolute bottom-[68px] left-3 right-3 mx-auto max-w-xs text-center lg:bottom-3 lg:right-auto lg:mx-0 lg:text-left rounded-md border border-[#E4E4E7] bg-[#FFFFFF]/95 px-3 py-2 text-xs text-[#52525B] shadow-xs">
+            <span className="lg:hidden">Ketuk <strong>Motif</strong> untuk mulai mendesain. Cubit dua jari untuk memperbesar.</span>
             <span className="hidden lg:inline">Klik atau seret motif dari panel kiri ke pola ini untuk memulai desain Benang Bintik.</span>
           </div>
         )}
 
         {/* Kontrol Geser & Zoom di Pojok Kanan Bawah */}
         <div
+          role="group"
           aria-label="Kontrol geser dan perbesaran kanvas"
-          className="absolute bottom-3 right-3 flex items-center gap-1 rounded-md border border-[#E4E4E7] bg-[#FFFFFF] p-1 shadow-xs"
+          className={`absolute bottom-2 right-2 lg:bottom-3 lg:right-3 ${hideControls ? "hidden" : "flex"} items-center gap-1 rounded-md border border-[#E4E4E7] bg-[#FFFFFF] p-1 shadow-xs`}
         >
           <button
             type="button"
@@ -1730,22 +1351,22 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
             aria-label="Mode geser kanvas"
             aria-pressed={isPanMode}
             title="Geser kanvas (Tahan Spasi atau seret area kosong)"
-            className={`inline-flex h-7 w-7 items-center justify-center rounded transition-colors ${
+            className={`inline-flex h-11 w-11 items-center lg:h-7 lg:w-7 justify-center rounded transition-colors ${
               isPanMode
                 ? "bg-[#18181B] text-[#FAFAFA]"
                 : "text-[#18181B] hover:bg-[#F3F4F6]"
             }`}
           >
-            <Hand className="h-3.5 w-3.5" aria-hidden="true" />
+            <Hand className="h-5 w-5 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
           </button>
           <span className="h-4 w-px bg-[#E4E4E7]" aria-hidden="true" />
           <button
             type="button"
             onClick={() => handleAdjustZoom(-0.15)}
             aria-label="Perkecil kanvas"
-            className="inline-flex h-7 w-7 items-center justify-center rounded text-[#18181B] hover:bg-[#F3F4F6]"
+            className="inline-flex h-11 w-11 items-center lg:h-7 lg:w-7 justify-center rounded text-[#18181B] hover:bg-[#F3F4F6]"
           >
-            <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
+            <ZoomOut className="h-5 w-5 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
           </button>
           <span className="min-w-[44px] text-center font-mono text-[11px] font-medium text-[#18181B]">
             {zoomPercent}%
@@ -1754,18 +1375,18 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
             type="button"
             onClick={() => handleAdjustZoom(0.15)}
             aria-label="Perbesar kanvas"
-            className="inline-flex h-7 w-7 items-center justify-center rounded text-[#18181B] hover:bg-[#F3F4F6]"
+            className="inline-flex h-11 w-11 items-center lg:h-7 lg:w-7 justify-center rounded text-[#18181B] hover:bg-[#F3F4F6]"
           >
-            <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+            <ZoomIn className="h-5 w-5 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={fitCanvasToContainer}
             aria-label="Sesuaikan ukuran kanvas ke layar"
             title="Pas ke layar"
-            className="inline-flex h-7 w-7 items-center justify-center rounded text-[#18181B] hover:bg-[#F3F4F6]"
+            className="inline-flex h-11 w-11 items-center lg:h-7 lg:w-7 justify-center rounded text-[#18181B] hover:bg-[#F3F4F6]"
           >
-            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <Maximize2 className="h-5 w-5 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

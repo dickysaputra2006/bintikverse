@@ -89,7 +89,7 @@ function renderBintikPatternIcon(style: BintikPatternStyle) {
   }
 }
 
-type LeftTab = "pola" | "motif" | "warna";
+export type LeftTab = "pola" | "motif" | "warna";
 
 export interface BlockedMotifNotice {
   reasonType: "incompatibility" | "strict_quota";
@@ -97,6 +97,8 @@ export interface BlockedMotifNotice {
 }
 
 interface LeftAssetSidebarProps {
+  /** Diisi di HP: hanya isi satu tab yang dirender, di dalam panel bawah. */
+  sheetTab?: LeftTab;
   templates: GarmentTemplate[];
   selectedTemplateId: string;
   onSelectTemplate: (templateId: string) => void;
@@ -124,6 +126,7 @@ const PAKEM_FILTERS = [
 ];
 
 export function LeftAssetSidebar({
+  sheetTab,
   templates,
   selectedTemplateId,
   onSelectTemplate,
@@ -142,7 +145,8 @@ export function LeftAssetSidebar({
   fillLayersConfig,
   onUpdateFillLayersConfig,
 }: LeftAssetSidebarProps) {
-  const [activeTab, setActiveTab] = useState<LeftTab>("motif");
+  const [selectedTab, setActiveTab] = useState<LeftTab>("motif");
+  const activeTab = sheetTab ?? selectedTab;
   const [searchQuery, setSearchQuery] = useState("");
   const [subSukuFilter, setSubSukuFilter] = useState("semua");
 
@@ -189,13 +193,13 @@ export function LeftAssetSidebar({
   return (
     <aside
       aria-label="Katalog aset dan pola pakaian"
-      className="flex w-full shrink-0 flex-col border-b border-[#E4E4E7] bg-[#FFFFFF] lg:w-[290px] lg:border-r lg:border-b-0"
+      className="flex w-full shrink-0 flex-col bg-[#FFFFFF] lg:w-[290px] lg:border-r lg:border-[#E4E4E7]"
     >
       {/* Navigasi Tab Kiri */}
       <div
         role="tablist"
         aria-label="Kategori aset studio"
-        className="grid grid-cols-3 border-b border-[#E4E4E7] bg-[#F3F4F6] p-1"
+        className="hidden grid-cols-3 lg:grid border-b border-[#E4E4E7] bg-[#F3F4F6] p-1"
       >
         <button
           id="tab-pola"
@@ -311,7 +315,7 @@ export function LeftAssetSidebar({
                   id="side-select-size"
                   value={selectedSize}
                   onChange={(e) => onChangeSize(e.target.value)}
-                  className="mt-1 h-8 w-full rounded border border-[#E4E4E7] bg-[#FFFFFF] px-2 text-xs text-[#18181B]"
+                  className="mt-1 h-11 w-full rounded border border-[#E4E4E7] bg-[#FFFFFF] px-2 text-base text-[#18181B]"
                 >
                   {activeTemplate.sizeCharts.map((s) => (
                     <option key={s.size} value={s.size}>
@@ -328,7 +332,7 @@ export function LeftAssetSidebar({
                   id="side-select-fabric"
                   value={selectedFabricId}
                   onChange={(e) => onChangeFabric(e.target.value)}
-                  className="mt-1 h-8 w-full rounded border border-[#E4E4E7] bg-[#FFFFFF] px-2 text-xs text-[#18181B]"
+                  className="mt-1 h-11 w-full rounded border border-[#E4E4E7] bg-[#FFFFFF] px-2 text-base text-[#18181B]"
                 >
                   {fabricMaterials.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -362,12 +366,12 @@ export function LeftAssetSidebar({
             </button>
 
             <div>
-              <label htmlFor="cari-motif" className="text-xs font-semibold uppercase tracking-wide text-[#52525B]">
+              <label htmlFor="cari-motif" className="sr-only text-xs lg:not-sr-only font-semibold uppercase tracking-wide text-[#52525B]">
                 Katalog Motif Benang Bintik
               </label>
               <div className="relative mt-1.5">
                 <Search
-                  className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#71717A]"
+                  className="pointer-events-none absolute left-2.5 top-[15px] h-3.5 w-3.5 lg:top-2.5 text-[#71717A]"
                   aria-hidden="true"
                 />
                 <input
@@ -376,7 +380,7 @@ export function LeftAssetSidebar({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari Batang Garing atau motif pendukung..."
-                  className="h-8 w-full rounded-md border border-[#E4E4E7] bg-[#FAFAFA] pl-8 pr-2.5 text-xs text-[#18181B] placeholder:text-[#71717A]"
+                  className="h-11 w-full rounded-md border border-[#E4E4E7] bg-[#FAFAFA] pl-8 pr-2.5 text-base lg:h-8 lg:text-xs text-[#18181B] placeholder:text-[#71717A]"
                 />
               </div>
             </div>
@@ -391,7 +395,7 @@ export function LeftAssetSidebar({
                     type="button"
                     onClick={() => setSubSukuFilter(f.id)}
                     aria-pressed={active}
-                    className={`min-h-[26px] rounded border px-2 py-0.5 text-[11px] font-medium transition-colors duration-150 ${
+                    className={`min-h-11 rounded border px-3 py-0.5 text-xs lg:min-h-[26px] lg:px-2 lg:text-[11px] font-medium transition-colors duration-150 ${
                       active
                         ? "border-[#18181B] bg-[#18181B] text-[#FAFAFA]"
                         : "border-[#E4E4E7] bg-[#FAFAFA] text-[#52525B] hover:border-[#A1A1AA] hover:text-[#18181B]"
@@ -403,12 +407,12 @@ export function LeftAssetSidebar({
               })}
             </div>
 
-            <p className="text-[11px] text-[#52525B]">
+            <p className="hidden text-[11px] text-[#52525B] lg:block">
               Klik atau seret motif ke kanvas pakaian.
             </p>
 
             {/* Grid Kartu Motif */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-2">
               {filteredMotifs.map((motif) => {
                 const level = motif.constraints.enforcementLevel;
                 const blocked = blockedMotifReasons?.[motif.id];
@@ -432,7 +436,7 @@ export function LeftAssetSidebar({
                 return (
                   <div
                     key={motif.id}
-                    draggable
+                    draggable={!sheetTab}
                     title={blocked ? blocked.message : motif.makna_singkat_ui}
                     onDragStart={(e) => {
                       e.dataTransfer.setData("application/x-bintik-motif", motif.id);
@@ -447,13 +451,15 @@ export function LeftAssetSidebar({
                     <button
                       type="button"
                       onClick={() => onAddMotif(motif.id)}
-                      className="flex flex-col text-left"
+                      className="flex flex-1 flex-col text-left"
                       aria-label={`Tambahkan motif ${motif.nama} ke kanvas`}
                     >
-                      <div className="flex h-24 w-full items-center justify-center rounded bg-[#F3F4F6] p-2">
+                      <div className="flex h-20 w-full items-center lg:h-24 justify-center rounded bg-[#F3F4F6] p-2">
                         <img
                           src={motif.svg_path}
                           alt={motif.nama}
+                          loading="lazy"
+                          decoding="async"
                           className="max-h-full max-w-full object-contain transition-transform duration-150 group-hover:scale-[1.03]"
                         />
                       </div>
@@ -484,7 +490,7 @@ export function LeftAssetSidebar({
                             ? `Lihat alasan mengapa ${motif.nama} tidak dapat digabung`
                             : `Sisipkan ${motif.nama}`
                         }
-                        className={`inline-flex h-6 w-6 items-center justify-center rounded border ${
+                        className={`hidden h-6 w-6 items-center justify-center rounded border lg:inline-flex ${
                           blocked
                             ? "border-[#FCA5A5] bg-[#FEE2E2] text-[#991B1B] hover:bg-[#B91C1C] hover:text-white"
                             : "border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] hover:bg-[#18181B] hover:text-[#FAFAFA]"
@@ -508,9 +514,9 @@ export function LeftAssetSidebar({
 
         {/* PANEL 3: WARNA KAIN DASAR & LAPISAN POLA PENGISI */}
         {activeTab === "warna" && (
-          <div id="panel-warna" role="tabpanel" aria-labelledby="tab-warna" className="space-y-3">
+          <div id="panel-warna" role="tabpanel" aria-labelledby="tab-warna" className="flex flex-col gap-3">
             {/* Kontrol 4 Lapisan Pengisi Benang Bintik */}
-            <div className="space-y-2 rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-2.5">
+            <div className="order-last space-y-2 lg:order-none rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-2.5">
               <h2 className="text-[11px] font-semibold uppercase tracking-wide text-[#52525B]">
                 Lapisan Pola Pengisi &amp; Border
               </h2>
@@ -546,7 +552,7 @@ export function LeftAssetSidebar({
                     onChange={(e) =>
                       onUpdateFillLayersConfig({ [layerOpt.key]: e.target.checked })
                     }
-                    className="mt-0.5 h-3.5 w-3.5 rounded border-[#D4D4D8] accent-[#18181B]"
+                    className="mt-0.5 h-5 w-5 rounded border-[#D4D4D8] accent-[#18181B] lg:h-3.5 lg:w-3.5"
                   />
                   <span className="min-w-0 flex-1">
                     <strong className="block text-[11px] font-semibold text-[#18181B]">
@@ -581,7 +587,7 @@ export function LeftAssetSidebar({
                           }
                           aria-pressed={active}
                           title={preset.deskripsiSingkat}
-                          className={`flex items-center gap-2 rounded border px-2 py-1.5 text-left transition-colors ${
+                          className={`flex items-center gap-2 min-h-11 rounded border px-2 py-1.5 text-left transition-colors lg:min-h-0 ${
                             active
                               ? "border-[#18181B] bg-[#FFFFFF] ring-1 ring-[#18181B]"
                               : "border-[#E4E4E7] bg-[#FFFFFF]/70 hover:bg-[#FFFFFF]"
@@ -613,7 +619,7 @@ export function LeftAssetSidebar({
               </p>
             </div>
 
-            <div className="space-y-2">
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
               {fabricColors.map((col) => {
                 const isSelected = col.id === selectedBaseColorId;
                 return (

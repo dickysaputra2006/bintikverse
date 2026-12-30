@@ -52,6 +52,8 @@ interface RightInspectorSidebarProps {
   onDuplicateSelected: () => void;
   onDeleteSelected: () => void;
   onFocusItem: (instanceId: string, viewSide: CanvasObjectItem["viewSide"]) => void;
+  /** Hanya di HP: tombol yang di desktop berada di toolbar atas. */
+  onClearSide?: () => void;
 }
 
 const COLOR_ROLE_LABELS: Array<{ role: ColorRole; label: string }> = [
@@ -84,6 +86,7 @@ export function RightInspectorSidebar({
   onDuplicateSelected,
   onDeleteSelected,
   onFocusItem,
+  onClearSide,
 }: RightInspectorSidebarProps) {
   const [showDeepPhilosophy, setShowDeepPhilosophy] = useState(false);
 
@@ -108,9 +111,9 @@ export function RightInspectorSidebar({
     return (
       <aside
         aria-label="Ringkasan desain dan palet Lime Ba"
-        className="flex w-full shrink-0 flex-col gap-3 lg:overflow-y-auto border-t border-[#E4E4E7] bg-[#FFFFFF] p-3.5 lg:w-[320px] lg:border-t-0 lg:border-l"
+        className="flex w-full shrink-0 flex-col gap-3 lg:overflow-y-auto border-[#E4E4E7] bg-[#FFFFFF] p-3.5 lg:w-[320px] lg:border-l"
       >
-        <div className="rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-3">
+        <div className="hidden rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-3 lg:block">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-[#52525B]">
             Inspektor Kontekstual
           </h2>
@@ -122,7 +125,7 @@ export function RightInspectorSidebar({
         </div>
 
         {/* Ringkasan Spesifikasi Produksi Aktif */}
-        <div className="rounded-md border border-[#E4E4E7] bg-[#FFFFFF] p-3">
+        <div className="order-2 rounded-md border border-[#E4E4E7] bg-[#FFFFFF] p-3 lg:order-none">
           <h3 className="text-xs font-semibold text-[#18181B]">Spesifikasi Pola Aktif</h3>
           <dl className="mt-2 space-y-1.5 text-xs">
             <div className="flex justify-between gap-2">
@@ -170,7 +173,7 @@ export function RightInspectorSidebar({
           </div>
           {allCanvasItems.length === 0 ? (
             <p className="mt-2 text-xs text-[#52525B]">
-              Belum ada motif di kanvas. Pilih motif dari panel kiri untuk memulai.
+              Belum ada motif di kanvas. Pilih motif dari katalog untuk memulai.
             </p>
           ) : (
             <ul className="mt-2 space-y-1.5">
@@ -179,7 +182,7 @@ export function RightInspectorSidebar({
                   <button
                     type="button"
                     onClick={() => onFocusItem(item.instanceId, item.viewSide)}
-                    className="flex w-full items-center justify-between gap-2 rounded border border-[#E4E4E7] bg-[#FAFAFA] px-2.5 py-1.5 text-left text-xs transition-colors duration-150 hover:border-[#18181B]"
+                    className="flex w-full items-center justify-between gap-2 rounded border border-[#E4E4E7] bg-[#FAFAFA] min-h-11 px-2.5 py-1.5 text-left text-xs lg:min-h-0 transition-colors duration-150 hover:border-[#18181B]"
                   >
                     <div className="min-w-0">
                       <span className="block truncate font-medium text-[#18181B]">
@@ -210,6 +213,15 @@ export function RightInspectorSidebar({
               ))}
             </ul>
           )}
+          {onClearSide && (
+            <button
+              type="button"
+              onClick={onClearSide}
+              className="mt-2 h-11 w-full rounded border border-[#E4E4E7] text-xs font-medium text-[#B91C1C]"
+            >
+              Bersihkan motif di sisi ini
+            </button>
+          )}
         </div>
 
         {/* Evaluasi Kosmologi Gabungan */}
@@ -234,7 +246,7 @@ export function RightInspectorSidebar({
         )}
 
         {/* Referensi Lima Warna Tradisional Dayak (Lime Ba) */}
-        <div className="rounded-md border border-[#E4E4E7] bg-[#FFFFFF] p-3">
+        <div className="order-3 rounded-md border border-[#E4E4E7] bg-[#FFFFFF] p-3 lg:order-none">
           <h3 className="text-xs font-semibold text-[#18181B]">
             5 Warna Tradisional Dayak (Lime Ba)
           </h3>
@@ -258,7 +270,7 @@ export function RightInspectorSidebar({
         </div>
 
         {/* Catatan Regulasi Daerah Kalteng */}
-        <p className="rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-2.5 text-[11px] leading-snug text-[#52525B]">
+        <p className="order-4 rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-2.5 text-[11px] leading-snug text-[#52525B] lg:order-none">
           {asnRegulationText}
         </p>
       </aside>
@@ -283,7 +295,7 @@ export function RightInspectorSidebar({
   return (
     <aside
       aria-label="Inspektor motif dan kartu filosofi"
-      className="flex w-full shrink-0 flex-col gap-3 lg:overflow-y-auto border-t border-[#E4E4E7] bg-[#FFFFFF] p-3.5 lg:w-[320px] lg:border-t-0 lg:border-l"
+      className="flex w-full shrink-0 flex-col gap-3 lg:overflow-y-auto border-[#E4E4E7] bg-[#FFFFFF] p-3.5 lg:w-[320px] lg:border-l"
     >
       {/* Judul & Status Pakem */}
       <div className="border-b border-[#E4E4E7] pb-2.5">
@@ -399,7 +411,7 @@ export function RightInspectorSidebar({
             step={1}
             value={selectedItem.angleDeg}
             onChange={(e) => onUpdateAngle(Number(e.target.value))}
-            className="mt-1 w-full accent-[#18181B]"
+            className="mt-1 h-11 w-full accent-[#18181B] lg:h-auto"
           />
         </div>
 
@@ -410,21 +422,21 @@ export function RightInspectorSidebar({
             <button
               type="button"
               onClick={() => onUpdateScaleFactor(0.85)}
-              className="h-7 rounded border border-[#E4E4E7] bg-[#FAFAFA] text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6]"
+              className="h-11 rounded border lg:h-7 border-[#E4E4E7] bg-[#FAFAFA] text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6]"
             >
               -15% Kecil
             </button>
             <button
               type="button"
               onClick={() => onUpdateAngle(0)}
-              className="h-7 rounded border border-[#E4E4E7] bg-[#FAFAFA] text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6]"
+              className="h-11 rounded border lg:h-7 border-[#E4E4E7] bg-[#FAFAFA] text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6]"
             >
               Tegak (0°)
             </button>
             <button
               type="button"
               onClick={() => onUpdateScaleFactor(1.15)}
-              className="h-7 rounded border border-[#E4E4E7] bg-[#FAFAFA] text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6]"
+              className="h-11 rounded border lg:h-7 border-[#E4E4E7] bg-[#FAFAFA] text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6]"
             >
               +15% Besar
             </button>
@@ -438,7 +450,7 @@ export function RightInspectorSidebar({
             onClick={onToggleFlipX}
             aria-disabled={flipXLocked}
             aria-pressed={selectedItem.flipX}
-            className={`inline-flex h-8 items-center justify-center gap-1.5 rounded border text-xs font-medium transition-colors duration-150 ${
+            className={`inline-flex h-11 items-center lg:h-8 justify-center gap-1.5 rounded border text-xs font-medium transition-colors duration-150 ${
               flipXLocked
                 ? "border-[#E4E4E7] bg-[#F3F4F6] text-[#A1A1AA] cursor-not-allowed"
                 : selectedItem.flipX
@@ -459,7 +471,7 @@ export function RightInspectorSidebar({
             onClick={onToggleFlipY}
             aria-disabled={flipYLocked}
             aria-pressed={selectedItem.flipY}
-            className={`inline-flex h-8 items-center justify-center gap-1.5 rounded border text-xs font-medium transition-colors duration-150 ${
+            className={`inline-flex h-11 items-center lg:h-8 justify-center gap-1.5 rounded border text-xs font-medium transition-colors duration-150 ${
               flipYLocked
                 ? "border-[#E4E4E7] bg-[#F3F4F6] text-[#A1A1AA] cursor-not-allowed"
                 : selectedItem.flipY
@@ -481,7 +493,7 @@ export function RightInspectorSidebar({
             type="button"
             onClick={onBringForward}
             aria-label="Naikkan lapisan motif"
-            className="inline-flex h-8 items-center justify-center rounded border border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] hover:bg-[#F3F4F6]"
+            className="inline-flex h-11 items-center lg:h-8 justify-center rounded border border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] hover:bg-[#F3F4F6]"
           >
             <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -489,7 +501,7 @@ export function RightInspectorSidebar({
             type="button"
             onClick={onSendBackward}
             aria-label="Turunkan lapisan motif"
-            className="inline-flex h-8 items-center justify-center rounded border border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] hover:bg-[#F3F4F6]"
+            className="inline-flex h-11 items-center lg:h-8 justify-center rounded border border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] hover:bg-[#F3F4F6]"
           >
             <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -497,7 +509,7 @@ export function RightInspectorSidebar({
             type="button"
             onClick={onDuplicateSelected}
             aria-label="Duplikat motif ini"
-            className="inline-flex h-8 items-center justify-center rounded border border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] hover:bg-[#F3F4F6]"
+            className="inline-flex h-11 items-center lg:h-8 justify-center rounded border border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] hover:bg-[#F3F4F6]"
           >
             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -505,7 +517,7 @@ export function RightInspectorSidebar({
             type="button"
             onClick={onDeleteSelected}
             aria-label="Hapus motif terpilih"
-            className="inline-flex h-8 items-center justify-center rounded border border-[#FECACA] bg-[#FEE2E2] text-[#7F1D1D] hover:bg-[#FECACA]"
+            className="inline-flex h-11 items-center lg:h-8 justify-center rounded border border-[#FECACA] bg-[#FEE2E2] text-[#7F1D1D] hover:bg-[#FECACA]"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -519,7 +531,7 @@ export function RightInspectorSidebar({
           <button
             type="button"
             onClick={onResetMotifColors}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#52525B] hover:text-[#18181B]"
+            className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-medium text-[#52525B] lg:min-h-0 lg:px-0 hover:text-[#18181B]"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             Reset
@@ -531,11 +543,11 @@ export function RightInspectorSidebar({
             const currentHex = selectedItem.roleColors[role];
             const inputId = `color-input-${role}`;
             return (
-              <div key={role} className="flex items-center justify-between gap-2">
+              <div key={role} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <label htmlFor={inputId} className="text-[11px] font-medium text-[#52525B]">
                   {label}
                 </label>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-2 lg:gap-1">
                   {limeBaColors.map((lb) => {
                     const active = currentHex.toLowerCase() === lb.hex.toLowerCase();
                     return (
@@ -545,7 +557,7 @@ export function RightInspectorSidebar({
                         onClick={() => onChangeRoleColor(role, lb.hex)}
                         aria-label={`Ubah ${label} ke warna ${lb.nama_dayak} (${lb.nama_indonesia})`}
                         aria-pressed={active}
-                        className={`h-5 w-5 rounded-full border transition-transform duration-150 ${
+                        className={`h-9 w-9 rounded-full border lg:h-5 lg:w-5 transition-transform duration-150 ${
                           active
                             ? "scale-110 border-2 border-[#18181B]"
                             : "border-[#D4D4D8] hover:scale-105"
@@ -560,7 +572,7 @@ export function RightInspectorSidebar({
                     value={currentHex}
                     onChange={(e) => onChangeRoleColor(role, e.target.value)}
                     aria-label={`Warna kustom untuk ${label}`}
-                    className="h-6 w-6 cursor-pointer rounded border border-[#E4E4E7] bg-transparent p-0"
+                    className="h-9 w-9 cursor-pointer lg:h-6 lg:w-6 rounded border border-[#E4E4E7] bg-transparent p-0"
                   />
                 </div>
               </div>
@@ -596,7 +608,7 @@ export function RightInspectorSidebar({
             aria-expanded={showDeepPhilosophy}
             aria-controls="deep-philosophy-content"
             onClick={() => setShowDeepPhilosophy((v) => !v)}
-            className="flex w-full items-center justify-between rounded border border-[#E4E4E7] bg-[#FFFFFF] px-2.5 py-1.5 text-left text-xs font-medium text-[#18181B] hover:bg-[#F3F4F6]"
+            className="flex w-full items-center justify-between rounded border border-[#E4E4E7] bg-[#FFFFFF] min-h-11 px-2.5 py-1.5 text-left text-xs font-medium lg:min-h-0 text-[#18181B] hover:bg-[#F3F4F6]"
           >
             <span>Anatomi Visual, Makna Mendalam &amp; Rujukan</span>
             <ChevronDown
