@@ -110,24 +110,15 @@ export function splitAndRecolorTemplateSvg(
     }
   }
 
-  if (extraBaseLayerSvg && extraBaseLayerSvg.trim().length > 0) {
-    const fragmentDoc = new DOMParser().parseFromString(
-      `<svg xmlns="http://www.w3.org/2000/svg">${extraBaseLayerSvg}</svg>`,
-      "image/svg+xml"
-    );
-    const fabricGroup = svg.querySelector("#fabric-base");
-    const detailGroup = svg.querySelector("#garment-details");
-    Array.from(fragmentDoc.documentElement.children).forEach((child) => {
-      const imported = doc.importNode(child, true);
-      imported.setAttribute("data-fill-underlay", "true");
-      if (detailGroup && detailGroup.parentNode === svg) {
-        svg.insertBefore(imported, detailGroup);
-      } else if (fabricGroup && fabricGroup.parentNode === svg) {
-        fabricGroup.after(imported);
-      } else {
-        svg.appendChild(imported);
-      }
-    });
+  // Sisipkan hanya markup internal mesin batik setelah serialisasi. Dengan cara ini
+  // ribuan titik tidak perlu diimpor, disalin dua kali, lalu dihapus dari detail.
+  const marker = "bv-generated-underlay";
+  const hasFill = Boolean(extraBaseLayerSvg?.trim());
+  if (hasFill) {
+    const slot = doc.createComment(marker);
+    const details = svg.querySelector("#garment-details");
+    if (details?.parentNode === svg) svg.insertBefore(slot, details);
+    else svg.appendChild(slot);
   }
 
   let clipPathSvgString: string | null = null;
@@ -145,20 +136,26 @@ export function splitAndRecolorTemplateSvg(
   }
 
   const serializer = new XMLSerializer();
-  const fullSvg = serializer.serializeToString(svg);
+  const serializeWithFill = (root: Element) => {
+    const xml = serializer.serializeToString(root);
+    return hasFill
+      ? xml.replace(`<!--${marker}-->`, () => `<g data-fill-underlay="true">${extraBaseLayerSvg}</g>`)
+      : xml;
+  };
+  const fullSvg = serializeWithFill(svg);
 
   // Salin hanya alas kain (+ lapisan bintik/pola pengisi bawah) untuk layer background di bawah motif
   const baseDoc = svg.cloneNode(true) as Element;
   const detailsInBase = baseDoc.querySelector("#garment-details");
   detailsInBase?.remove();
-  const fabricBaseSvgString = serializer.serializeToString(baseDoc);
+  const fabricBaseSvgString = serializeWithFill(baseDoc);
 
   // Salin hanya garis kerah, placket, saku & kancing agar tetap tajam di atas motif
   const detailsDoc = svg.cloneNode(true) as Element;
   detailsDoc
     .querySelectorAll('#fabric-base, #bintik-texture-layer, [data-fill-underlay="true"]')
     .forEach((node) => node.remove());
-  const detailsSvgString = serializer.serializeToString(detailsDoc);
+  const detailsSvgString = serializer.serializeToString(detailsDoc).replace(`<!--${marker}-->`, "");
 
   return {
     svgString: fullSvg,

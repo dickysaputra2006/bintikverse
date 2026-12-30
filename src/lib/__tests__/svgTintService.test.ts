@@ -77,3 +77,19 @@ describe("svgTintService", () => {
     );
   });
 });
+
+it("mempertahankan urutan lapisan batik, clip path dan detail tanpa menggandakan isian", () => {
+  const pattern = '<g id="titik" clip-path="url(#clip-garment-body)"><circle r="1"/></g><g id="tepi"/>';
+  const output = splitAndRecolorTemplateSvg(SAMPLE_TEMPLATE_SVG, "#F5F2EB", pattern);
+  const parse = (text: string) => new DOMParser().parseFromString(text, "image/svg+xml");
+  for (const svg of [output.svgString, output.fabricBaseSvgString]) {
+    const doc = parse(svg);
+    expect(doc.querySelector("parsererror")).toBeNull();
+    expect(doc.querySelectorAll("#titik")).toHaveLength(1);
+    expect(doc.querySelector("#titik + #tepi")).not.toBeNull();
+    expect(doc.querySelector("#clip-garment-body")).not.toBeNull();
+  }
+  expect(output.svgString.indexOf('id="tepi"')).toBeLessThan(output.svgString.indexOf('id="garment-details"'));
+  expect(output.detailsSvgString).not.toContain('id="titik"');
+  expect(output.fabricBaseSvgString).not.toContain('id="garment-details"');
+});

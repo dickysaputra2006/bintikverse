@@ -1,4 +1,3 @@
-import { jsPDF } from "jspdf";
 import type {
   BatikFillLayersConfig,
   CanvasObjectItem,
@@ -198,7 +197,8 @@ export function buildTransactionId(): string {
  * berisi mockup tanpa watermark, dimensi riil (cm), koordinat penempatan, kode warna HEX/RGB/CMYK,
  * ukuran pakaian/kain, serta kartu filosofi & kepatuhan pakem budaya.
  */
-export function exportBlueprintPdf(params: BlueprintExportParams): void {
+export async function exportBlueprintPdf(params: BlueprintExportParams): Promise<void> {
+  const { jsPDF } = await import("jspdf");
   const {
     transactionId,
     template,

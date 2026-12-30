@@ -62,7 +62,7 @@ export function TopToolbar({
   ctaLabel,
 }: TopToolbarProps) {
   return (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E7] bg-[#FFFFFF] px-4 py-2.5">
+    <header className="relative lg:sticky lg:top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E7] bg-[#FFFFFF] px-4 py-2.5">
       {/* Identitas Studio */}
       <div className="flex items-center gap-3">
         <a

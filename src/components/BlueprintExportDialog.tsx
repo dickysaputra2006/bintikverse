@@ -72,7 +72,9 @@ export function BlueprintExportDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pointerStartedOutsideRef = useRef(false);
 
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(true);
+  const [retry, setRetry] = useState(0);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isExportingPng, setIsExportingPng] = useState(false);
   const hasDownloadedRef = useRef(false);
   const payment = usePayment(isOpen);
@@ -113,9 +115,8 @@ export function BlueprintExportDialog({
     let cancelled = false;
     Promise.resolve()
       .then(() => {
-        if (!cancelled) {
-          setIsGenerating(true);
-        }
+        if (cancelled) return null;
+        setIsGenerating(true);
         return onGenerateSnapshots();
       })
       .then((res) => {
@@ -131,7 +132,7 @@ export function BlueprintExportDialog({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, onGenerateSnapshots]);
+  }, [isOpen, onGenerateSnapshots, retry]);
 
   // Reset returnValue saat dialog ditutup lewat Escape, closedby="any", atau tombol
   useEffect(() => {
@@ -180,25 +181,32 @@ export function BlueprintExportDialog({
   const violationCount = items.filter((i) => i.validationStatus === "violation").length;
   const formattedPrice = `Rp ${(order?.amount ?? priceRupiah).toLocaleString("id-ID")}`;
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     if (!snapshots || !isPaid) return;
-    exportBlueprintPdf({
-      transactionId: orderId,
-      template,
-      selectedSize,
-      fabricMaterial,
-      baseColor,
-      limeBaColors,
-      motifs,
-      items: snapshots.items,
-      fillLayersConfig,
-      frontDataUrl: snapshots.frontClean,
-      backDataUrl: snapshots.backClean,
-      asnRegulationText,
-      legalNoticeText,
-    });
-    hasDownloadedRef.current = true;
-    setStatusMessage("Dokumen Cetak Biru Produksi (PDF A4) berhasil diunduh.");
+    setIsExportingPdf(true);
+    try {
+      await exportBlueprintPdf({
+        transactionId: orderId,
+        template,
+        selectedSize,
+        fabricMaterial,
+        baseColor,
+        limeBaColors,
+        motifs,
+        items: snapshots.items,
+        fillLayersConfig,
+        frontDataUrl: snapshots.frontClean,
+        backDataUrl: snapshots.backClean,
+        asnRegulationText,
+        legalNoticeText,
+      });
+      hasDownloadedRef.current = true;
+      setStatusMessage("Dokumen Cetak Biru Produksi (PDF A4) berhasil diunduh.");
+    } catch {
+      setStatusMessage("PDF gagal dibuat. Periksa koneksi dan coba lagi.");
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   const handleDownloadPng = async () => {
@@ -215,6 +223,8 @@ export function BlueprintExportDialog({
       });
       hasDownloadedRef.current = true;
       setStatusMessage("Mockup PNG resolusi tinggi berhasil diunduh.");
+    } catch {
+      setStatusMessage("PNG gagal dibuat. Coba lagi.");
     } finally {
       setIsExportingPng(false);
     }
@@ -251,7 +261,7 @@ export function BlueprintExportDialog({
           type="button"
           onClick={() => dialogRef.current?.close("cancel")}
           aria-label="Tutup dialog pratinjau ekspor"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] transition-colors duration-150 hover:bg-[#F3F4F6]"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] transition-colors duration-150 hover:bg-[#F3F4F6]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -277,12 +287,21 @@ export function BlueprintExportDialog({
           </div>
         )}
 
+        {!isGenerating && !snapshots && (
+          <button
+            type="button"
+            className="rounded-md border bg-white p-3 text-sm text-[#B91C1C]"
+            onClick={() => setRetry((n) => n + 1)}
+          >
+            Gagal menyiapkan gambar. Ketuk untuk mencoba lagi.
+          </button>
+        )}
         {/* Pratinjau Tampak Depan & Tampak Belakang */}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <figure className="rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-3">
             <div className="flex aspect-[900/740] items-center justify-center overflow-hidden rounded border border-[#E4E4E7] bg-[#FFFFFF]">
               {isGenerating || !frontPreviewSrc ? (
-                <span className="text-xs text-[#52525B]">Menyiapkan pratinjau Tampak Depan…</span>
+                <span className="text-xs text-[#52525B]">{isGenerating ? "Menyiapkan pratinjau Tampak Depan…" : "Gambar belum tersedia"}</span>
               ) : (
                 <img
                   src={frontPreviewSrc}
@@ -302,7 +321,7 @@ export function BlueprintExportDialog({
           <figure className="rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-3">
             <div className="flex aspect-[900/740] items-center justify-center overflow-hidden rounded border border-[#E4E4E7] bg-[#FFFFFF]">
               {isGenerating || !backPreviewSrc ? (
-                <span className="text-xs text-[#52525B]">Menyiapkan pratinjau Tampak Belakang…</span>
+                <span className="text-xs text-[#52525B]">{isGenerating ? "Menyiapkan pratinjau Tampak Belakang…" : "Gambar belum tersedia"}</span>
               ) : (
                 <img
                   src={backPreviewSrc}
@@ -416,16 +435,17 @@ export function BlueprintExportDialog({
               <button
                 type="button"
                 onClick={handleDownloadPdf}
+                disabled={!snapshots || isExportingPdf || isExportingPng}
                 className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#18181B] px-4 text-xs font-semibold text-[#FAFAFA] transition-colors duration-150 hover:bg-[#27272A]"
               >
                 <FileText className="h-4 w-4" aria-hidden="true" />
-                <span>Unduh Cetak Biru Produksi (PDF A4)</span>
+                <span>{isExportingPdf ? "Memproses PDF…" : "Unduh Cetak Biru Produksi (PDF A4)"}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleDownloadPng}
-                disabled={isExportingPng}
+                disabled={!snapshots || isExportingPdf || isExportingPng}
                 className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#18181B] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#18181B] transition-colors duration-150 hover:bg-[#F3F4F6] disabled:opacity-50"
               >
                 <ImageIcon className="h-4 w-4" aria-hidden="true" />

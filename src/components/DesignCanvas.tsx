@@ -119,7 +119,9 @@ async function fetchSvgText(url: string): Promise<string> {
   const pending = svgPendingCache.get(url);
   if (pending) return pending;
 
-  const p = fetch(url)
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 12000);
+  const p = fetch(url, { signal: controller.signal })
     .then((res) => {
       if (!res.ok) {
         throw new Error(`Gagal memuat SVG (${res.status}): ${url}`);
@@ -134,10 +136,34 @@ async function fetchSvgText(url: string): Promise<string> {
     .catch((err) => {
       svgPendingCache.delete(url);
       throw err;
-    });
+    })
+    .finally(() => window.clearTimeout(timer));
 
   svgPendingCache.set(url, p);
   return p;
+}
+
+// Pertahankan detail SVG pada ekspor. Pada layar sentuh, simpan satu bitmap
+// latar supaya Fabric tidak menggambar ulang ribuan titik untuk setiap gerakan.
+function compactPreview() {
+  return window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches;
+}
+
+async function previewBackground(svg: string, rasterize: boolean, signal: AbortSignal) {
+  if (!rasterize) return FabricImage.fromURL(svgToDataUrl(svg), { signal });
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  try {
+    const image = await util.loadImage(url, { signal });
+    const bitmap = document.createElement("canvas");
+    bitmap.width = image.naturalWidth;
+    bitmap.height = image.naturalHeight;
+    const ctx = bitmap.getContext("2d");
+    if (!ctx) throw new Error("Kanvas pratinjau tidak tersedia");
+    ctx.drawImage(image, 0, 0);
+    return new FabricImage(bitmap);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 function createInstanceId(): string {
@@ -215,7 +241,6 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
     const zoneGuideObjectsRef = useRef<FabricObject[]>([]);
     const clipPathDRef = useRef<string | null>(null);
 
-    const templateTokenRef = useRef(0);
     const prevFittedTemplateIdRef = useRef<string | null>(null);
     const objectsTokenRef = useRef(0);
     const lastEmittedItemsRef = useRef<CanvasObjectItem[] | null>(null);
@@ -263,6 +288,28 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
       };
     });
 
+    const [showTexture, setShowTexture] = useState(false);
+    const [previewFailed, setPreviewFailed] = useState(false);
+    const [retry, setRetry] = useState(0);
+
+    // Muat pola dasar segera. Di HP, siapkan isian saat mendekati kanvas.
+    useEffect(() => {
+      const container = containerRef.current;
+      if (!container) return;
+      if (!compactPreview() || !("IntersectionObserver" in window)) {
+        const frame = requestAnimationFrame(() => setShowTexture(true));
+        return () => cancelAnimationFrame(frame);
+      }
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          observer.disconnect();
+          setShowTexture(true);
+        }
+      }, { rootMargin: "240px 0px" });
+      observer.observe(container);
+      return () => observer.disconnect();
+    }, []);
+
     const [zoomPercent, setZoomPercent] = useState(100);
     const [isDragOver, setIsDragOver] = useState(false);
     const [isPanMode, setIsPanMode] = useState(false);
@@ -303,6 +350,8 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
     const syncPanCursor = useCallback((canvas: Canvas) => {
       const activePan = isPanModeRef.current || isSpacePressedRef.current;
       canvas.skipTargetFind = activePan;
+      canvas.allowTouchScrolling = !activePan;
+      canvas.upperCanvasEl.style.touchAction = activePan ? "none" : "pan-y pinch-zoom";
       canvas.defaultCursor = activePan ? "grab" : "default";
       if (!panDragRef.current.active) {
         canvas.setCursor(canvas.defaultCursor);
@@ -382,13 +431,16 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
       const container = containerRef.current;
       if (!canvas || !container) return;
 
-      const wrapW = Math.max(320, container.clientWidth);
-      const wrapH = Math.max(320, container.clientHeight);
+      const wrapW = container.clientWidth;
+      const wrapH = container.clientHeight;
+      if (!wrapW || !wrapH) return;
       const { calibrasi_kanvas } = latestPropsRef.current.template;
       const tplW = calibrasi_kanvas.widthPx || 900;
       const tplH = calibrasi_kanvas.heightPx || 740;
 
-      canvas.setDimensions({ width: wrapW, height: wrapH });
+      if (wrapW !== canvas.width || wrapH !== canvas.height) {
+        canvas.setDimensions({ width: wrapW, height: wrapH });
+      }
 
       const pad = 28;
       const scale = Math.max(
@@ -666,14 +718,24 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
       const container = containerRef.current;
       if (!canvasEl || !container) return;
 
-      const fabricCanvas = new Canvas(canvasEl, {
-        preserveObjectStacking: true,
-        controlsAboveOverlay: true,
-        selection: false,
-        backgroundColor: "#F3F4F6",
-      });
+      let fabricCanvas: Canvas;
+      try {
+        fabricCanvas = new Canvas(canvasEl, {
+          allowTouchScrolling: true,
+          enableRetinaScaling: !compactPreview(),
+          preserveObjectStacking: true,
+          controlsAboveOverlay: true,
+          selection: false,
+          backgroundColor: "#F3F4F6",
+        });
+      } catch {
+        markStudioReady();
+        const frame = requestAnimationFrame(() => setPreviewFailed(true));
+        return () => cancelAnimationFrame(frame);
+      }
 
       fabricCanvasRef.current = fabricCanvas;
+      syncPanCursor(fabricCanvas);
 
       const syncSelectionHighlight = (selectedObj: FabricObject | undefined) => {
         const meta = selectedObj ? metaMapRef.current.get(selectedObj) : undefined;
@@ -737,7 +799,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
           isPanModeRef.current ||
           isSpacePressedRef.current ||
           isMiddleOrAlt ||
-          !opt.target;
+          (!opt.target && !("touches" in evt));
 
         if (!wantsPan) return;
 
@@ -779,6 +841,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
 
       fabricCanvas.on("mouse:wheel", (opt) => {
         const evt = opt.e;
+        if (!evt.ctrlKey && window.matchMedia("(max-width: 1023px)").matches) return;
         evt.preventDefault();
         evt.stopPropagation();
 
@@ -830,8 +893,16 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
 
       fitCanvasToContainer();
 
+      let resizeFrame = 0;
       const observer = new ResizeObserver(() => {
-        fitCanvasToContainer();
+        if (resizeFrame) return;
+        resizeFrame = requestAnimationFrame(() => {
+          resizeFrame = 0;
+          if (container.clientWidth !== fabricCanvas.width ||
+              container.clientHeight !== fabricCanvas.height) {
+            fitCanvasToContainer();
+          }
+        });
       });
       observer.observe(container);
 
@@ -840,6 +911,8 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
         window.removeEventListener("keyup", handleWindowKeyUp);
         window.removeEventListener("blur", handleWindowBlur);
         observer.disconnect();
+        cancelAnimationFrame(resizeFrame);
+        lastRenderedContextRef.current = null;
         fabricCanvas.dispose();
         fabricCanvasRef.current = null;
       };
@@ -859,22 +932,27 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
       const canvas = fabricCanvasRef.current;
       if (!canvas) return;
 
-      const token = ++templateTokenRef.current;
+      let cancelled = false;
+      const controller = new AbortController();
+      const { signal } = controller;
+      const timer = window.setTimeout(() => controller.abort(), 16000);
       const viewConfig = template.tampilan[activeView];
 
       (async () => {
         try {
           const rawSvg = await fetchSvgText(viewConfig.svg_path);
-          if (token !== templateTokenRef.current) return;
+          if (cancelled) return;
 
-          const fillUnderlaySvg = buildFillUnderlayForSide({
-            template,
-            side: activeView,
-            baseColorHex,
-            fillLayersConfig,
-            sideItems: itemsForActiveView,
-            motifs,
-          });
+          const fillUnderlaySvg = showTexture
+            ? buildFillUnderlayForSide({
+                template,
+                side: activeView,
+                baseColorHex,
+                fillLayersConfig,
+                sideItems: itemsForActiveView,
+                motifs,
+              })
+            : null;
           const layers = splitAndRecolorTemplateSvg(
             rawSvg,
             baseColorHex,
@@ -883,10 +961,10 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
           clipPathDRef.current = layers.clipPathD;
 
           const [bgImg, ovImg] = await Promise.all([
-            FabricImage.fromURL(svgToDataUrl(layers.fabricBaseSvgString)),
-            FabricImage.fromURL(svgToDataUrl(layers.detailsSvgString)),
+            previewBackground(layers.fabricBaseSvgString, compactPreview() && !!fillUnderlaySvg, signal),
+            FabricImage.fromURL(svgToDataUrl(layers.detailsSvgString), { signal }),
           ]);
-          if (token !== templateTokenRef.current) return;
+          if (cancelled) return;
 
           bgImg.set({
             originX: "left",
@@ -905,6 +983,8 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
             evented: false,
           });
 
+          canvas.backgroundImage?.dispose();
+          canvas.overlayImage?.dispose();
           canvas.backgroundImage = bgImg;
           canvas.overlayImage = ovImg;
 
@@ -922,19 +1002,24 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
           } else {
             canvas.requestRenderAll();
           }
-          const activeObj = canvas.getActiveObject();
-          const activeMeta = activeObj ? metaMapRef.current.get(activeObj) : undefined;
-          const activeMotif = activeMeta
-            ? latestPropsRef.current.motifs.find((m) => m.id === activeMeta.motifId) ?? null
-            : null;
-          renderZoneGuidesOverlay(canvas, activeMotif, showZoneGuides);
+          setPreviewFailed(false);
           markStudioReady();
         } catch {
+          if (cancelled) return;
           markStudioReady();
-          onToast("Gagal memuat templat vektor pola dari /data.", "error");
+          setPreviewFailed(true);
+        } finally {
+          window.clearTimeout(timer);
         }
       })();
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+        controller.abort();
+      };
     }, [
+      showTexture,
+      retry,
       activeView,
       baseColorHex,
       fillLayersConfig,
@@ -942,9 +1027,6 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
       getMotifFabricObjects,
       itemsForActiveView,
       motifs,
-      onToast,
-      renderZoneGuidesOverlay,
-      showZoneGuides,
       template,
     ]);
 
@@ -960,7 +1042,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
         ? motifs.find((m) => m.id === activeMeta.motifId) ?? null
         : null;
       renderZoneGuidesOverlay(canvas, activeMotif, showZoneGuides);
-    }, [motifs, renderZoneGuidesOverlay, selectedInstanceId, showZoneGuides]);
+    }, [activeView, template, motifs, renderZoneGuidesOverlay, selectedInstanceId, showZoneGuides]);
 
     // ==============================================
     // REBUILD MOTIF SAAT PINDAH SISI / TEMPLAT / UNDO / REDO
@@ -992,7 +1074,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
             // abaikan jika templat belum siap
           }
         }
-        if (token !== objectsTokenRef.current) return;
+        if (token !== objectsTokenRef.current || fabricCanvasRef.current !== canvas) return;
 
         // Bersihkan motif lama saja (pertahankan panduan zona)
         const existingMotifs = getMotifFabricObjects(canvas);
@@ -1030,7 +1112,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
           mounted.push(fabricObj);
         }
 
-        if (token !== objectsTokenRef.current) return;
+        if (token !== objectsTokenRef.current || fabricCanvasRef.current !== canvas) return;
 
         mounted.forEach((m) => canvas.add(m));
 
@@ -1405,6 +1487,8 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
             const staticCanvas = new StaticCanvas(undefined, {
               width: tplW,
               height: tplH,
+              enableRetinaScaling: false,
+              renderOnAddRemove: false,
               backgroundColor: "#FFFFFF",
             });
 
@@ -1489,7 +1573,6 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
                 staticCanvas.add(mImg);
               }
 
-              staticCanvas.renderAll();
               const clean = staticCanvas.toDataURL({
                 format: "png",
                 multiplier: 2,
@@ -1514,7 +1597,6 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
                 }
               }
 
-              staticCanvas.renderAll();
               const watermarked = staticCanvas.toDataURL({
                 format: "png",
                 multiplier: 1.25,
@@ -1526,10 +1608,9 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
             }
           };
 
-          const [frontRes, backRes] = await Promise.all([
-            renderOneSide("tampak_depan"),
-            renderOneSide("tampak_belakang"),
-          ]);
+          // Lepaskan kanvas pertama sebelum menyiapkan sisi lain.
+          const frontRes = await renderOneSide("tampak_depan");
+          const backRes = await renderOneSide("tampak_belakang");
 
           return {
             frontClean: frontRes.clean,
@@ -1603,9 +1684,22 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
         }`}
       >
         {/* Host DOM eksklusif Fabric.js agar terisolasi dari overlay HUD React */}
-        <div ref={fabricHostRef} className="h-full w-full">
+        <div ref={fabricHostRef} className="absolute inset-0">
           <canvas ref={canvasElRef} />
         </div>
+
+        {previewFailed && (
+          <button
+            type="button"
+            onClick={() => {
+              if (fabricCanvasRef.current) setRetry((n) => n + 1);
+              else window.location.reload();
+            }}
+            className="absolute inset-x-4 top-14 z-10 rounded bg-white p-3 text-sm shadow"
+          >
+            Pratinjau gagal dimuat. Ketuk untuk mencoba lagi.
+          </button>
+        )}
 
         {/* Lencana Sisi Aktif & Kalibrasi di Pojok Kiri Atas */}
         <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
@@ -1619,8 +1713,9 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
 
         {/* Petunjuk Singkat Saat Kanvas Sisi Aktif Masih Kosong */}
         {itemsForActiveView.length === 0 && (
-          <div className="pointer-events-none absolute bottom-3 left-3 max-w-xs rounded-md border border-[#E4E4E7] bg-[#FFFFFF]/95 px-3 py-2 text-xs text-[#52525B] shadow-xs">
-            Klik atau seret motif dari panel kiri ke pola ini untuk memulai desain Benang Bintik.
+          <div className="pointer-events-none absolute bottom-14 left-3 right-3 lg:bottom-3 lg:right-auto max-w-xs rounded-md border border-[#E4E4E7] bg-[#FFFFFF]/95 px-3 py-2 text-xs text-[#52525B] shadow-xs">
+            <span className="lg:hidden">Usap untuk menggulir. Tekan ikon tangan untuk menggeser pola.</span>
+            <span className="hidden lg:inline">Klik atau seret motif dari panel kiri ke pola ini untuk memulai desain Benang Bintik.</span>
           </div>
         )}
 
@@ -1632,7 +1727,7 @@ export const DesignCanvas = forwardRef<DesignCanvasHandle, DesignCanvasProps>(
           <button
             type="button"
             onClick={() => setIsPanMode((prev) => !prev)}
-            aria-label="Mode geser kanvas (atau seret area kosong / tahan Spasi)"
+            aria-label="Mode geser kanvas"
             aria-pressed={isPanMode}
             title="Geser kanvas (Tahan Spasi atau seret area kosong)"
             className={`inline-flex h-7 w-7 items-center justify-center rounded transition-colors ${

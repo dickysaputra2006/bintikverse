@@ -29,8 +29,10 @@ export function LoadingScreen() {
     () => false
   );
 
+  if (isReady) return null;
+
   return (
-    <div className="loading-screen" data-ready={isReady} role="status" aria-hidden={isReady}>
+    <div className="loading-screen" role="status">
       <noscript>
         <style>{".loading-screen{display:none}"}</style>
       </noscript>

@@ -189,7 +189,7 @@ export function LeftAssetSidebar({
   return (
     <aside
       aria-label="Katalog aset dan pola pakaian"
-      className="flex w-full shrink-0 flex-col border-b border-[#E4E4E7] bg-[#FFFFFF] md:w-[290px] md:border-r md:border-b-0"
+      className="flex w-full shrink-0 flex-col border-b border-[#E4E4E7] bg-[#FFFFFF] lg:w-[290px] lg:border-r lg:border-b-0"
     >
       {/* Navigasi Tab Kiri */}
       <div
@@ -253,7 +253,7 @@ export function LeftAssetSidebar({
       </div>
 
       {/* Konten Tab */}
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 lg:overflow-y-auto p-3">
         {/* PANEL 1: POLA BAJU */}
         {activeTab === "pola" && (
           <div id="panel-pola" role="tabpanel" aria-labelledby="tab-pola" className="space-y-3">

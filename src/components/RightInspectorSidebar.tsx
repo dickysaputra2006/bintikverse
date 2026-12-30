@@ -108,7 +108,7 @@ export function RightInspectorSidebar({
     return (
       <aside
         aria-label="Ringkasan desain dan palet Lime Ba"
-        className="flex w-full shrink-0 flex-col gap-3 overflow-y-auto border-t border-[#E4E4E7] bg-[#FFFFFF] p-3.5 md:w-[320px] md:border-t-0 md:border-l"
+        className="flex w-full shrink-0 flex-col gap-3 lg:overflow-y-auto border-t border-[#E4E4E7] bg-[#FFFFFF] p-3.5 lg:w-[320px] lg:border-t-0 lg:border-l"
       >
         <div className="rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-3">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-[#52525B]">
@@ -283,7 +283,7 @@ export function RightInspectorSidebar({
   return (
     <aside
       aria-label="Inspektor motif dan kartu filosofi"
-      className="flex w-full shrink-0 flex-col gap-3 overflow-y-auto border-t border-[#E4E4E7] bg-[#FFFFFF] p-3.5 md:w-[320px] md:border-t-0 md:border-l"
+      className="flex w-full shrink-0 flex-col gap-3 lg:overflow-y-auto border-t border-[#E4E4E7] bg-[#FFFFFF] p-3.5 lg:w-[320px] lg:border-t-0 lg:border-l"
     >
       {/* Judul & Status Pakem */}
       <div className="border-b border-[#E4E4E7] pb-2.5">
